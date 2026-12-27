@@ -8,9 +8,9 @@
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       background:
-        radial-gradient(circle at 50% 0%, rgba(255, 200, 110, 0.08) 0%, transparent 45%),
-        radial-gradient(circle at 80% 70%, rgba(124, 198, 254, 0.06) 0%, transparent 40%),
-        linear-gradient(180deg, #0b0e16 0%, #121826 55%, #0c101a 100%);
+        radial-gradient(circle at 50% 0%, rgba(255, 200, 110, 0.09) 0%, transparent 48%),
+        radial-gradient(circle at 80% 70%, rgba(124, 198, 254, 0.06) 0%, transparent 42%),
+        linear-gradient(180deg, #0c101a 0%, #121826 55%, #0b0f19 100%);
       color: #f4f6fb;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       min-height: 100vh;
@@ -28,12 +28,17 @@
       z-index: 50;
     }
 
+    /* Плавный переход шапки в общий фон без рамки */
     .topbar {
       position: relative;
       width: 100%;
-      height: 158px;
-      background: linear-gradient(180deg, #0a0c12 0%, #101522 100%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      height: 176px;
+      background: linear-gradient(
+        180deg,
+        rgba(6, 8, 13, 0.88) 0%,
+        rgba(10, 14, 23, 0.52) 58%,
+        rgba(12, 16, 26, 0) 100%
+      );
       display: flex;
       align-items: center;
       justify-content: center;
@@ -46,7 +51,7 @@
       left: 0;
       top: 0;
       width: 100%;
-      height: 46px;
+      height: 48px;
       pointer-events: none;
       z-index: 1;
       display: block;
@@ -57,7 +62,7 @@
       z-index: 2;
       width: 132px;
       height: 132px;
-      margin-top: 12px;
+      margin-top: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -65,9 +70,9 @@
     .emblem-wrap::before {
       content: "";
       position: absolute;
-      inset: -14px;
+      inset: -18px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 68%);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 70%);
       z-index: -1;
     }
     .emblem {
@@ -86,7 +91,7 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 44px 20px 56px;
+      padding: 28px 20px 56px;
       gap: 42px;
     }
 
@@ -223,7 +228,7 @@
     }
 
     @media (max-width: 480px) {
-      .topbar { height: 142px; }
+      .topbar { height: 156px; }
       .emblem-wrap, .emblem { width: 118px; height: 118px; }
       .garland-card { padding: 48px 14px 26px; border-radius: 20px; }
       .time-label { font-size: 9px; letter-spacing: 0.1em; }
@@ -340,7 +345,7 @@
 
     function renderGarlands() {
       const isMobile = window.innerWidth <= 480;
-      buildGarland(document.getElementById("topbarGarland"), 46, isMobile ? 9 : 11, isMobile ? 48 : 56);
+      buildGarland(document.getElementById("topbarGarland"), 48, isMobile ? 9 : 11, isMobile ? 48 : 56);
       buildGarland(document.getElementById("cardGarland"), 44, isMobile ? 8 : 10, isMobile ? 46 : 54);
     }
 
