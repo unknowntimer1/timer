@@ -427,7 +427,7 @@
       requestAnimationFrame(drawSnow);
     }
 
-    const target28 = Date.now() + 10000; // ТЕСТ: первый таймер закончится через 10 секунд
+    const target28 = new Date("2026-12-28T00:00:00+07:00").getTime();
     const target31 = new Date("2026-12-31T00:00:00+07:00").getTime();
     const wrap = document.getElementById("revealWrap");
 
