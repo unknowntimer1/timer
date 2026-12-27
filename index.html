@@ -19,7 +19,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     #snowCanvas {
@@ -31,7 +31,6 @@
       z-index: 50;
     }
 
-    /* Шапка с гирляндой и светящейся эмблемой */
     .topbar {
       position: relative;
       width: 100%;
@@ -76,3 +75,139 @@
       z-index: -1;
     }
     .emblem {
+      width: 132px;
+      height: 132px;
+      object-fit: contain;
+      filter: grayscale(1) invert(1) contrast(1.45) brightness(1.12);
+      mix-blend-mode: screen;
+      display: block;
+    }
+
+    .main {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 44px 20px 56px;
+      gap: 42px;
+    }
+
+    .top-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      min-height: 92px;
+    }
+
+    .timer-grid {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: clamp(6px, 2vw, 14px);
+    }
+
+    .time-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: clamp(54px, 14vw, 88px);
+    }
+
+    .time-val {
+      font-family: "JetBrains Mono", monospace;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .time-sep {
+      font-family: "JetBrains Mono", monospace;
+      line-height: 1;
+      opacity: 0.45;
+      padding-top: 2px;
+    }
+
+    .time-label {
+      margin-top: 8px;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.48);
+    }
+
+    .timer-simple .time-val,
+    .timer-simple .time-sep {
+      font-size: clamp(2rem, 6.5vw, 3.6rem);
+      font-weight: 700;
+      color: #f5f7fc;
+    }
+
+    .reveal-wrap {
+      position: relative;
+      display: none;
+      max-width: 340px;
+      width: 84vw;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      animation: fadeIn 0.8s ease forwards;
+    }
+
+    .reveal-photo {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: brightness(var(--photo-brightness, 1));
+      transition: filter 0.25s ease;
+    }
+
+    .secret-link {
+      position: absolute;
+      left: 50%;
+      bottom: 18%;
+      transform: translateX(-50%) rotate(-8deg);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      color: rgba(255, 255, 255, var(--link-opacity, 0.02));
+      text-shadow: 0 0 var(--link-glow, 0px) rgba(255, 255, 255, 0.9);
+      white-space: nowrap;
+      transition: color 0.25s ease, text-shadow 0.25s ease;
+      padding: 4px 6px;
+    }
+
+    .brightness-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .garland-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(30, 36, 52, 0.82) 0%, rgba(15, 19, 28, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 26px;
+      padding: 56px 38px 34px;
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 0 40px rgba(255, 190, 90, 0.06);
+      backdrop-filter: blur(10px);
+      overflow:
