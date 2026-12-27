@@ -50,7 +50,7 @@
       left: 0;
       top: 0;
       width: 100%;
-      height: 56px;
+      height: 54px;
       pointer-events: none;
       z-index: 1;
       display: block;
@@ -205,7 +205,7 @@
       left: 0;
       top: 0;
       width: 100%;
-      height: 54px;
+      height: 52px;
       pointer-events: none;
       display: block;
     }
@@ -226,25 +226,29 @@
       color: rgba(255, 232, 185, 0.6);
     }
 
-    /* Лёгкое покачивание провода/лампочек и живое мигание */
+    /* Тёплое свечение и мигание самих лампочек */
     .bulb-group {
       transform-box: fill-box;
       transform-origin: center top;
-      animation: bulbSwing 3.8s ease-in-out infinite;
+      animation: bulbSwing 3.6s ease-in-out infinite;
     }
-    .bulb-blink {
-      animation: bulbBlink 1.8s ease-in-out infinite;
+    .bulb-glass {
+      animation: bulbGlow 2.1s ease-in-out infinite;
     }
 
     @keyframes bulbSwing {
       0%, 100% { transform: rotate(-2.5deg); }
       50% { transform: rotate(2.5deg); }
     }
-    @keyframes bulbBlink {
-      0%   { opacity: 0.25; }
-      35%  { opacity: 1; }
-      65%  { opacity: 0.9; }
-      100% { opacity: 0.25; }
+    @keyframes bulbGlow {
+      0%, 100% {
+        opacity: 0.48;
+        filter: brightness(0.8) drop-shadow(0 0 3px currentColor);
+      }
+      50% {
+        opacity: 1;
+        filter: brightness(1.35) drop-shadow(0 0 10px currentColor) drop-shadow(0 0 18px currentColor);
+      }
     }
 
     @media (max-width: 480px) {
@@ -307,7 +311,7 @@
   </main>
 
   <script>
-    function buildGarland(svg, height, sag, spacing, prefix) {
+    function buildGarland(svg, height, sag, spacing) {
       if (!svg) return;
       const ns = "http://www.w3.org/2000/svg";
       const colors = ["#ffbe55", "#ff6b6b", "#7ce0a8", "#7cc6fe", "#ffd97d", "#ff8fa3"];
@@ -317,39 +321,6 @@
 
       svg.setAttribute("viewBox", "0 0 " + width + " " + height);
       svg.innerHTML = "";
-
-      const defs = document.createElementNS(ns, "defs");
-      colors.forEach((color, idx) => {
-        const grad = document.createElementNS(ns, "radialGradient");
-        grad.setAttribute("id", prefix + "-grad-" + idx);
-        grad.setAttribute("cx", "50%");
-        grad.setAttribute("cy", "45%");
-        grad.setAttribute("r", "55%");
-
-        const s1 = document.createElementNS(ns, "stop");
-        s1.setAttribute("offset", "0%");
-        s1.setAttribute("stop-color", "#ffffff");
-        s1.setAttribute("stop-opacity", "0.95");
-
-        const s2 = document.createElementNS(ns, "stop");
-        s2.setAttribute("offset", "35%");
-        s2.setAttribute("stop-color", color);
-        s2.setAttribute("stop-opacity", "1");
-
-        const s3 = document.createElementNS(ns, "stop");
-        s3.setAttribute("offset", "72%");
-        s3.setAttribute("stop-color", color);
-        s3.setAttribute("stop-opacity", "0.35");
-
-        const s4 = document.createElementNS(ns, "stop");
-        s4.setAttribute("offset", "100%");
-        s4.setAttribute("stop-color", color);
-        s4.setAttribute("stop-opacity", "0");
-
-        grad.append(s1, s2, s3, s4);
-        defs.appendChild(grad);
-      });
-      svg.appendChild(defs);
 
       let d = "";
       for (let i = 0; i < segments; i++) {
@@ -370,10 +341,9 @@
         const x = i * step + step * 0.5;
         const y = 4 + sag;
         const cy = y + 10.5;
-        const colorIdx = i % colors.length;
-        const color = colors[colorIdx];
-        const swingDelay = -((i * 0.37) % 3.8).toFixed(2) + "s";
-        const blinkDelay = -((i * 0.53) % 1.8).toFixed(2) + "s";
+        const color = colors[i % colors.length];
+        const swingDelay = -((i * 0.37) % 3.6).toFixed(2) + "s";
+        const glowDelay = -((i * 0.43) % 2.1).toFixed(2) + "s";
 
         const g = document.createElementNS(ns, "g");
         g.setAttribute("class", "bulb-group");
@@ -388,40 +358,33 @@
         socket.setAttribute("fill", "#1b1f27");
         g.appendChild(socket);
 
-        const blinkLayer = document.createElementNS(ns, "g");
-        blinkLayer.setAttribute("class", "bulb-blink");
-        blinkLayer.style.animationDelay = blinkDelay;
-
-        const glow = document.createElementNS(ns, "circle");
-        glow.setAttribute("cx", x.toFixed(1));
-        glow.setAttribute("cy", cy.toFixed(1));
-        glow.setAttribute("r", "17");
-        glow.setAttribute("fill", "url(#" + prefix + "-grad-" + colorIdx + ")");
-        blinkLayer.appendChild(glow);
-
         const bulb = document.createElementNS(ns, "circle");
         bulb.setAttribute("cx", x.toFixed(1));
         bulb.setAttribute("cy", cy.toFixed(1));
-        bulb.setAttribute("r", "6.2");
+        bulb.setAttribute("r", "6.4");
         bulb.setAttribute("fill", color);
-        blinkLayer.appendChild(bulb);
+        bulb.setAttribute("stroke", "rgba(255, 255, 255, 0.35)");
+        bulb.setAttribute("stroke-width", "1");
+        bulb.setAttribute("class", "bulb-glass");
+        bulb.style.color = color;
+        bulb.style.animationDelay = glowDelay;
+        g.appendChild(bulb);
 
         const highlight = document.createElementNS(ns, "circle");
         highlight.setAttribute("cx", (x - 2).toFixed(1));
         highlight.setAttribute("cy", (y + 8.3).toFixed(1));
-        highlight.setAttribute("r", "1.7");
-        highlight.setAttribute("fill", "rgba(255,255,255,0.85)");
-        blinkLayer.appendChild(highlight);
+        highlight.setAttribute("r", "1.8");
+        highlight.setAttribute("fill", "rgba(255,255,255,0.78)");
+        g.appendChild(highlight);
 
-        g.appendChild(blinkLayer);
         svg.appendChild(g);
       }
     }
 
     function renderGarlands() {
       const isMobile = window.innerWidth <= 480;
-      buildGarland(document.getElementById("topbarGarland"), 56, isMobile ? 9 : 11, isMobile ? 48 : 56, "top");
-      buildGarland(document.getElementById("cardGarland"), 54, isMobile ? 8 : 10, isMobile ? 46 : 54, "card");
+      buildGarland(document.getElementById("topbarGarland"), 54, isMobile ? 9 : 11, isMobile ? 48 : 56);
+      buildGarland(document.getElementById("cardGarland"), 52, isMobile ? 8 : 10, isMobile ? 46 : 54);
     }
 
     const canvas = document.getElementById("snowCanvas");
@@ -507,25 +470,4 @@
         if (barEl) barEl.style.display = "flex";
       } else {
         const [d, h, m, s] = splitDiff(diff28);
-        document.getElementById("t28d").textContent = d;
-        document.getElementById("t28h").textContent = h;
-        document.getElementById("t28m").textContent = m;
-        document.getElementById("t28s").textContent = s;
-      }
-
-      const [d31, h31, m31, s31] = splitDiff(target31 - now);
-      document.getElementById("t31d").textContent = d31;
-      document.getElementById("t31h").textContent = h31;
-      document.getElementById("t31m").textContent = m31;
-      document.getElementById("t31s").textContent = s31;
-    }
-
-    renderGarlands();
-    resizeSnow();
-    window.addEventListener("resize", () => { renderGarlands(); resizeSnow(); });
-    drawSnow();
-    updateTimers();
-    setInterval(updateTimers, 1000);
-  </script>
-</body>
-</html>
+        document.getElementById
