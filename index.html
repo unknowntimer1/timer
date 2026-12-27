@@ -5,58 +5,221 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Таймер</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       background-color: #ffffff;
       color: #000000;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      padding: 20px;
+      padding: 30px 20px;
+      gap: 36px;
     }
-    .timer {
-      font-size: clamp(2.5rem, 10vw, 7.5rem);
+
+    .emblem {
+      max-width: 190px;
+      width: 50vw;
+      height: auto;
+      display: block;
+    }
+
+    .top-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      min-height: 80px;
+    }
+
+    .timer-simple {
+      font-size: clamp(2rem, 7vw, 4rem);
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.05em;
+      color: #111111;
+      text-align: center;
+    }
+
+    .reveal-wrap {
+      position: relative;
+      display: none;
+      max-width: 340px;
+      width: 84vw;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+      animation: fadeIn 0.8s ease forwards;
+    }
+
+    .reveal-photo {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: brightness(var(--photo-brightness, 1));
+      transition: filter 0.25s ease;
+    }
+
+    .secret-link {
+      position: absolute;
+      left: 50%;
+      bottom: 18%;
+      transform: translateX(-50%) rotate(-8deg);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      color: rgba(255, 255, 255, var(--link-opacity, 0.02));
+      text-shadow: 0 0 var(--link-glow, 0px) rgba(255, 255, 255, 0.9);
+      white-space: nowrap;
+      transition: color 0.25s ease, text-shadow 0.25s ease;
+      padding: 4px 6px;
+    }
+
+    .secret-link:focus-visible {
+      outline: 1px dashed rgba(255, 255, 255, 0.6);
+    }
+
+    .brightness-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: #666666;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .garland-box {
+      position: relative;
+      background: #14171f;
+      padding: 28px 34px;
+      border-radius: 20px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25), inset 0 0 18px rgba(255, 200, 100, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 100%;
+    }
+    .lights { display: flex; justify-content: space-between; width: 100%; padding: 0 8px; gap: 12px; }
+    .lights-top { margin-bottom: 18px; }
+    .lights-bottom { margin-top: 18px; }
+    .bulb { width: 10px; height: 10px; border-radius: 50%; animation: twinkle 1.6s infinite alternate ease-in-out; }
+    .bulb.red { background: #ff4d4d; box-shadow: 0 0 8px #ff4d4d, 0 0 18px #ff1a1a; animation-delay: 0s; }
+    .bulb.gold { background: #ffd166; box-shadow: 0 0 8px #ffd166, 0 0 18px #ffaa00; animation-delay: 0.4s; }
+    .bulb.green { background: #4ade80; box-shadow: 0 0 8px #4ade80, 0 0 18px #16a34a; animation-delay: 0.8s; }
+    .bulb.blue { background: #60a5fa; box-shadow: 0 0 8px #60a5fa, 0 0 18px #2563eb; animation-delay: 1.2s; }
+    @keyframes twinkle { 0% { opacity: 0.35; transform: scale(0.85); } 100% { opacity: 1; transform: scale(1.15); } }
+    .timer-led {
+      font-size: clamp(2.2rem, 8.5vw, 5.5rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
       text-align: center;
       line-height: 1;
+      color: #fff6d6;
+      text-shadow: 0 0 8px rgba(255, 209, 102, 0.9), 0 0 18px rgba(255, 166, 0, 0.75), 0 0 36px rgba(255, 94, 0, 0.55);
+      animation: ledPulse 2.4s infinite alternate ease-in-out;
+    }
+    @keyframes ledPulse {
+      0% { text-shadow: 0 0 6px rgba(255, 209, 102, 0.8), 0 0 14px rgba(255, 166, 0, 0.6), 0 0 28px rgba(255, 94, 0, 0.4); }
+      100% { text-shadow: 0 0 10px rgba(255, 230, 150, 1), 0 0 24px rgba(255, 180, 30, 0.9), 0 0 46px rgba(255, 94, 0, 0.75); }
+    }
+    @media (max-width: 480px) {
+      .garland-box { padding: 20px 18px; }
+      .lights { gap: 6px; }
+      .bulb { width: 8px; height: 8px; }
     }
   </style>
 </head>
 <body>
 
-  <div class="timer" id="timer">00:00:00:00</div>
+  <img src="emblem.png" alt="" class="emblem">
+
+  <div class="top-block">
+    <div class="timer-simple" id="timer28">00:00:00:00</div>
+
+    <div class="reveal-wrap" id="revealWrap">
+      <img src="reveal.png" alt="" class="reveal-photo" id="revealPhoto">
+      <a class="secret-link" id="secretLink" href="https://mr-o.casearchive.workers.dev/" target="_blank" rel="noopener noreferrer">
+        mr-o.casearchive.workers.dev
+      </a>
+    </div>
+
+    <label class="brightness-bar" id="brightnessBar">
+      <span>Яркость</span>
+      <input type="range" id="brightnessSlider" min="100" max="200" value="100">
+      <span id="brightnessVal">100%</span>
+    </label>
+  </div>
+
+  <div class="garland-box">
+    <div class="lights lights-top">
+      <span class="bulb red"></span><span class="bulb gold"></span><span class="bulb green"></span><span class="bulb blue"></span>
+      <span class="bulb red"></span><span class="bulb gold"></span><span class="bulb green"></span><span class="bulb blue"></span>
+    </div>
+    <div class="timer-led" id="timer31">00:00:00:00</div>
+    <div class="lights lights-bottom">
+      <span class="bulb blue"></span><span class="bulb green"></span><span class="bulb gold"></span><span class="bulb red"></span>
+      <span class="bulb blue"></span><span class="bulb green"></span><span class="bulb gold"></span><span class="bulb red"></span>
+    </div>
+  </div>
 
   <script>
-    // 31 декабря 2026, 00:00 по Кемерово (UTC+7)
-    const targetDate = new Date("2026-12-31T00:00:00+07:00").getTime();
+    const target28 = new Date("2026-12-28T00:00:00+07:00").getTime();
+    const target31 = new Date("2026-12-31T00:00:00+07:00").getTime();
 
-    function updateTimer() {
-      const now = new Date().getTime();
-      const diff = targetDate - now;
+    const slider = document.getElementById("brightnessSlider");
+    const valLabel = document.getElementById("brightnessVal");
+    const wrap = document.getElementById("revealWrap");
 
-      if (diff <= 0) {
-        document.getElementById("timer").textContent = "00:00:00:00";
-        return;
-      }
+    function syncBrightness() {
+      const pct = Number(slider.value);
+      const t = (pct - 100) / 100;
+      valLabel.textContent = `${pct}%`;
+      wrap.style.setProperty("--photo-brightness", (pct / 100).toFixed(2));
+      const opacity = t < 0.85 ? 0.02 : 0.02 + ((t - 0.85) / 0.15) * 0.93;
+      wrap.style.setProperty("--link-opacity", opacity.toFixed(3));
+      wrap.style.setProperty("--link-glow", (t > 0.85 ? 6 : 0) + "px");
+    }
 
+    slider.addEventListener("input", syncBrightness);
+    syncBrightness();
+
+    function formatDiff(diff) {
       const days = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, "0");
       const hours = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, "0");
       const minutes = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, "0");
       const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
-
-      document.getElementById("timer").textContent = `${days}:${hours}:${minutes}:${seconds}`;
+      return `${days}:${hours}:${minutes}:${seconds}`;
     }
 
-    updateTimer();
-    setInterval(updateTimer, 1000);
+    function updateTimers() {
+      const now = Date.now();
+      const diff28 = target28 - now;
+      const timer28El = document.getElementById("timer28");
+      const barEl = document.getElementById("brightnessBar");
+
+      if (diff28 <= 0) {
+        timer28El.style.display = "none";
+        wrap.style.display = "block";
+        barEl.style.display = "flex";
+      } else {
+        timer28El.textContent = formatDiff(diff28);
+      }
+
+      const diff31 = target31 - now;
+      document.getElementById("timer31").textContent =
+        diff31 <= 0 ? "00:00:00:00" : formatDiff(diff31);
+    }
+
+    updateTimers();
+    setInterval(updateTimers, 1000);
   </script>
 </body>
 </html>
