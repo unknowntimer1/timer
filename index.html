@@ -6,6 +6,7 @@
   <title>Таймер</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
+
     body {
       background:
         radial-gradient(circle at 50% 0%, rgba(255, 200, 110, 0.09) 0%, transparent 48%),
@@ -50,10 +51,11 @@
       left: 0;
       top: 0;
       width: 100%;
-      height: 54px;
+      height: 76px;
       pointer-events: none;
       z-index: 1;
       display: block;
+      overflow: visible;
     }
 
     .emblem-wrap {
@@ -66,6 +68,7 @@
       align-items: center;
       justify-content: center;
     }
+
     .emblem-wrap::before {
       content: "";
       position: absolute;
@@ -74,6 +77,7 @@
       background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 70%);
       z-index: -1;
     }
+
     .emblem {
       width: 132px;
       height: 132px;
@@ -205,9 +209,10 @@
       left: 0;
       top: 0;
       width: 100%;
-      height: 52px;
+      height: 72px;
       pointer-events: none;
       display: block;
+      overflow: visible;
     }
 
     .timer-led .time-unit {
@@ -232,6 +237,7 @@
       transform-origin: center top;
       animation: bulbSwing 3.6s ease-in-out infinite;
     }
+
     .bulb-glass {
       animation: bulbGlow 2.1s ease-in-out infinite;
     }
@@ -240,6 +246,7 @@
       0%, 100% { transform: rotate(-2.5deg); }
       50% { transform: rotate(2.5deg); }
     }
+
     @keyframes bulbGlow {
       0%, 100% {
         opacity: 0.48;
@@ -313,6 +320,7 @@
   <script>
     function buildGarland(svg, height, sag, spacing) {
       if (!svg) return;
+
       const ns = "http://www.w3.org/2000/svg";
       const colors = ["#ffbe55", "#ff6b6b", "#7ce0a8", "#7cc6fe", "#ffd97d", "#ff8fa3"];
       const width = Math.max(240, Math.round(svg.clientWidth || (svg.parentElement && svg.parentElement.clientWidth) || 360));
@@ -320,9 +328,12 @@
       const step = width / segments;
 
       svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+      svg.setAttribute("overflow", "visible");
+      svg.style.overflow = "visible";
       svg.innerHTML = "";
 
       let d = "";
+
       for (let i = 0; i < segments; i++) {
         const x1 = i * step;
         const x2 = (i + 1) * step;
@@ -383,8 +394,20 @@
 
     function renderGarlands() {
       const isMobile = window.innerWidth <= 480;
-      buildGarland(document.getElementById("topbarGarland"), 54, isMobile ? 9 : 11, isMobile ? 48 : 56);
-      buildGarland(document.getElementById("cardGarland"), 52, isMobile ? 8 : 10, isMobile ? 46 : 54);
+
+      buildGarland(
+        document.getElementById("topbarGarland"),
+        76,
+        isMobile ? 9 : 11,
+        isMobile ? 48 : 56
+      );
+
+      buildGarland(
+        document.getElementById("cardGarland"),
+        72,
+        isMobile ? 8 : 10,
+        isMobile ? 46 : 54
+      );
     }
 
     const canvas = document.getElementById("snowCanvas");
@@ -393,11 +416,15 @@
 
     function resizeSnow() {
       if (!canvas || !ctx) return;
+
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
+
       const count = Math.min(130, Math.floor(canvas.width / 11));
+
       flakes = Array.from({ length: count }, (_, i) => {
         const far = i % 3 !== 0;
+
         return {
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
@@ -412,19 +439,28 @@
 
     function drawSnow() {
       if (!canvas || !ctx) return;
+
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+
       for (const f of flakes) {
         f.y += f.speedY;
         f.phase += 0.015;
         f.x += f.drift + Math.sin(f.phase) * 0.35;
-        if (f.y > canvas.height + 10) { f.y = -10; f.x = Math.random() * canvas.width; }
+
+        if (f.y > canvas.height + 10) {
+          f.y = -10;
+          f.x = Math.random() * canvas.width;
+        }
+
         if (f.x > canvas.width + 10) f.x = -10;
         if (f.x < -10) f.x = canvas.width + 10;
+
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(255,255,255," + f.alpha + ")";
         ctx.fill();
       }
+
       requestAnimationFrame(drawSnow);
     }
 
@@ -436,11 +472,16 @@
 
     function syncBrightness() {
       if (!slider || !wrap) return;
+
       const pct = Number(slider.value);
       const t = (pct - 100) / 100;
+
       if (valLabel) valLabel.textContent = pct + "%";
+
       wrap.style.setProperty("--photo-brightness", (pct / 100).toFixed(2));
+
       const opacity = t < 0.85 ? 0.02 : 0.02 + ((t - 0.85) / 0.15) * 0.93;
+
       wrap.style.setProperty("--link-opacity", opacity.toFixed(3));
       wrap.style.setProperty("--link-glow", (t > 0.85 ? 6 : 0) + "px");
     }
@@ -450,6 +491,7 @@
 
     function splitDiff(diff) {
       if (diff <= 0) return ["00", "00", "00", "00"];
+
       return [
         String(Math.floor(diff / 86400000)).padStart(2, "0"),
         String(Math.floor((diff / 3600000) % 24)).padStart(2, "0"),
@@ -470,6 +512,7 @@
         if (barEl) barEl.style.display = "flex";
       } else {
         const [d, h, m, s] = splitDiff(diff28);
+
         document.getElementById("t28d").textContent = d;
         document.getElementById("t28h").textContent = h;
         document.getElementById("t28m").textContent = m;
@@ -477,6 +520,7 @@
       }
 
       const [d31, h31, m31, s31] = splitDiff(target31 - now);
+
       document.getElementById("t31d").textContent = d31;
       document.getElementById("t31h").textContent = h31;
       document.getElementById("t31m").textContent = m31;
@@ -485,7 +529,12 @@
 
     renderGarlands();
     resizeSnow();
-    window.addEventListener("resize", () => { renderGarlands(); resizeSnow(); });
+
+    window.addEventListener("resize", () => {
+      renderGarlands();
+      resizeSnow();
+    });
+
     drawSnow();
     updateTimers();
     setInterval(updateTimers, 1000);
