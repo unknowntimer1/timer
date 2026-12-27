@@ -470,4 +470,25 @@
         if (barEl) barEl.style.display = "flex";
       } else {
         const [d, h, m, s] = splitDiff(diff28);
-        document.getElementById
+        document.getElementById("t28d").textContent = d;
+        document.getElementById("t28h").textContent = h;
+        document.getElementById("t28m").textContent = m;
+        document.getElementById("t28s").textContent = s;
+      }
+
+      const [d31, h31, m31, s31] = splitDiff(target31 - now);
+      document.getElementById("t31d").textContent = d31;
+      document.getElementById("t31h").textContent = h31;
+      document.getElementById("t31m").textContent = m31;
+      document.getElementById("t31s").textContent = s31;
+    }
+
+    renderGarlands();
+    resizeSnow();
+    window.addEventListener("resize", () => { renderGarlands(); resizeSnow(); });
+    drawSnow();
+    updateTimers();
+    setInterval(updateTimers, 1000);
+  </script>
+</body>
+</html>
