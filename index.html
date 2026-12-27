@@ -13,37 +13,73 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
     }
 
-    /* Шапка: тёмная полоса в самом верху, эмблема по центру */
-    .topbar {
+    /* Слой падающего снега */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
       width: 100%;
-      height: 104px;
-      background-color: #14171f;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Шапка с реалистичной гирляндой */
+    .topbar {
+      position: relative;
+      width: 100%;
+      height: 112px;
+      background: linear-gradient(180deg, #171a21 0%, #0e1015 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
       display: flex;
       align-items: center;
       justify-content: center;
-      position: sticky;
+      z-index: 20;
+      overflow: hidden;
+    }
+
+    .topbar-garland {
+      position: absolute;
+      left: -10px;
+      right: -10px;
       top: 0;
-      z-index: 10;
+      width: calc(100% + 20px);
+      height: 44px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Белая эмблема на чёрной полосе (если фон у PNG белый — invert + screen уберёт круг) */
+    .emblem-wrap {
+      position: relative;
+      z-index: 2;
+      width: 82px;
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .emblem {
-      width: 84px;
-      height: 84px;
-      border-radius: 50%;
-      object-fit: cover;
-      background-color: #ffffff;
+      width: 82px;
+      height: 82px;
+      object-fit: contain;
+      filter: invert(1) contrast(1.25) brightness(1.05);
+      mix-blend-mode: screen;
       display: block;
     }
 
     .main {
+      position: relative;
+      z-index: 10;
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 36px 20px;
-      gap: 36px;
+      padding: 40px 20px;
+      gap: 38px;
     }
 
     .top-block {
@@ -55,7 +91,7 @@
     }
 
     .timer-simple {
-      font-size: clamp(2rem, 7vw, 4rem);
+      font-size: clamp(2.1rem, 7vw, 4.1rem);
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.05em;
@@ -70,7 +106,7 @@
       width: 84vw;
       border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
       animation: fadeIn 0.8s ease forwards;
     }
 
@@ -98,10 +134,6 @@
       padding: 4px 6px;
     }
 
-    .secret-link:focus-visible {
-      outline: 1px dashed rgba(255, 255, 255, 0.6);
-    }
-
     .brightness-bar {
       display: none;
       align-items: center;
@@ -115,54 +147,84 @@
       to { opacity: 1; transform: scale(1); }
     }
 
-    .garland-box {
+    /* Нижний таймер с реалистичной гирляндой */
+    .garland-card {
       position: relative;
-      background: #14171f;
-      padding: 28px 34px;
-      border-radius: 20px;
-      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25), inset 0 0 18px rgba(255, 200, 100, 0.08);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      background: radial-gradient(circle at 50% 20%, #232834 0%, #11141b 75%);
+      border-radius: 22px;
+      padding: 44px 42px 32px;
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      overflow: hidden;
       max-width: 100%;
     }
-    .lights { display: flex; justify-content: space-between; width: 100%; padding: 0 8px; gap: 12px; }
-    .lights-top { margin-bottom: 18px; }
-    .lights-bottom { margin-top: 18px; }
-    .bulb { width: 10px; height: 10px; border-radius: 50%; animation: twinkle 1.6s infinite alternate ease-in-out; }
-    .bulb.red { background: #ff4d4d; box-shadow: 0 0 8px #ff4d4d, 0 0 18px #ff1a1a; animation-delay: 0s; }
-    .bulb.gold { background: #ffd166; box-shadow: 0 0 8px #ffd166, 0 0 18px #ffaa00; animation-delay: 0.4s; }
-    .bulb.green { background: #4ade80; box-shadow: 0 0 8px #4ade80, 0 0 18px #16a34a; animation-delay: 0.8s; }
-    .bulb.blue { background: #60a5fa; box-shadow: 0 0 8px #60a5fa, 0 0 18px #2563eb; animation-delay: 1.2s; }
-    @keyframes twinkle { 0% { opacity: 0.35; transform: scale(0.85); } 100% { opacity: 1; transform: scale(1.15); } }
+
+    .card-garland {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      width: 100%;
+      height: 42px;
+      pointer-events: none;
+    }
+
     .timer-led {
-      font-size: clamp(2.2rem, 8.5vw, 5.5rem);
+      position: relative;
+      z-index: 2;
+      font-size: clamp(2.2rem, 8.2vw, 5.2rem);
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.06em;
       text-align: center;
-      line-height: 1;
-      color: #fff6d6;
-      text-shadow: 0 0 8px rgba(255, 209, 102, 0.9), 0 0 18px rgba(255, 166, 0, 0.75), 0 0 36px rgba(255, 94, 0, 0.55);
-      animation: ledPulse 2.4s infinite alternate ease-in-out;
+      line-height: 1.05;
+      color: #fff3cf;
+      text-shadow:
+        0 0 10px rgba(255, 200, 110, 0.55),
+        0 0 26px rgba(255, 155, 55, 0.28);
     }
-    @keyframes ledPulse {
-      0% { text-shadow: 0 0 6px rgba(255, 209, 102, 0.8), 0 0 14px rgba(255, 166, 0, 0.6), 0 0 28px rgba(255, 94, 0, 0.4); }
-      100% { text-shadow: 0 0 10px rgba(255, 230, 150, 1), 0 0 24px rgba(255, 180, 30, 0.9), 0 0 46px rgba(255, 94, 0, 0.75); }
+
+    /* Анимация лампочек */
+    .bulb-glow {
+      transform-box: fill-box;
+      transform-origin: center top;
+      animation: bulbSwing 3.2s ease-in-out infinite;
     }
+    .bulb-glass {
+      animation: bulbBlink 2.6s ease-in-out infinite;
+    }
+    .delay-1 { animation-delay: -0.4s; }
+    .delay-2 { animation-delay: -0.9s; }
+    .delay-3 { animation-delay: -1.4s; }
+    .delay-4 { animation-delay: -1.9s; }
+    .delay-5 { animation-delay: -2.3s; }
+
+    @keyframes bulbSwing {
+      0%, 100% { transform: rotate(-3.5deg); }
+      50% { transform: rotate(3.5deg); }
+    }
+    @keyframes bulbBlink {
+      0%, 100% { filter: brightness(0.72) drop-shadow(0 0 2px currentColor); }
+      50% { filter: brightness(1.35) drop-shadow(0 0 7px currentColor); }
+    }
+
     @media (max-width: 480px) {
-      .topbar { height: 84px; }
-      .emblem { width: 64px; height: 64px; }
-      .garland-box { padding: 20px 18px; }
-      .lights { gap: 6px; }
-      .bulb { width: 8px; height: 8px; }
+      .topbar { height: 92px; }
+      .emblem-wrap, .emblem { width: 64px; height: 64px; }
+      .garland-card { padding: 38px 20px 24px; }
     }
   </style>
 </head>
 <body>
 
+  <canvas id="snowCanvas"></canvas>
+
   <header class="topbar">
-    <img src="emblem.png" alt="" class="emblem">
+    <svg class="topbar-garland" id="topbarGarland" viewBox="0 0 1200 44" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="emblem-wrap">
+      <img src="emblem.png" alt="" class="emblem">
+    </div>
   </header>
 
   <main class="main">
@@ -183,20 +245,121 @@
       </label>
     </div>
 
-    <div class="garland-box">
-      <div class="lights lights-top">
-        <span class="bulb red"></span><span class="bulb gold"></span><span class="bulb green"></span><span class="bulb blue"></span>
-        <span class="bulb red"></span><span class="bulb gold"></span><span class="bulb green"></span><span class="bulb blue"></span>
-      </div>
+    <div class="garland-card">
+      <svg class="card-garland" id="cardGarland" viewBox="0 0 600 42" preserveAspectRatio="none" aria-hidden="true"></svg>
       <div class="timer-led" id="timer31">00:00:00:00</div>
-      <div class="lights lights-bottom">
-        <span class="bulb blue"></span><span class="bulb green"></span><span class="bulb gold"></span><span class="bulb red"></span>
-        <span class="bulb blue"></span><span class="bulb green"></span><span class="bulb gold"></span><span class="bulb red"></span>
-      </div>
     </div>
   </main>
 
   <script>
+    // Генерация реалистичной гирлянды (провод + цоколи + каплевидные лампочки)
+    function buildGarland(svg, segments, width, sag) {
+      const ns = "http://www.w3.org/2000/svg";
+      const colors = ["#ffbe55", "#ff6b6b", "#7ce0a8", "#7cc6fe", "#ffd97d", "#ff8fa3"];
+      const step = width / segments;
+
+      let d = "";
+      for (let i = 0; i < segments; i++) {
+        const x1 = i * step;
+        const x2 = (i + 1) * step;
+        const cx = (x1 + x2) / 2;
+        d += (i === 0 ? `M ${x1} 4 ` : "") + `Q ${cx} ${4 + sag * 2} ${x2} 4 `;
+      }
+
+      const wire = document.createElementNS(ns, "path");
+      wire.setAttribute("d", d);
+      wire.setAttribute("fill", "none");
+      wire.setAttribute("stroke", "#2c313c");
+      wire.setAttribute("stroke-width", "2.2");
+      svg.appendChild(wire);
+
+      for (let i = 0; i < segments; i++) {
+        const x = i * step + step * 0.5;
+        const y = 4 + sag;
+        const color = colors[i % colors.length];
+
+        const g = document.createElementNS(ns, "g");
+        g.setAttribute("class", `bulb-glow delay-${i % 6}`);
+        g.style.color = color;
+
+        const socket = document.createElementNS(ns, "rect");
+        socket.setAttribute("x", x - 3);
+        socket.setAttribute("y", y - 1);
+        socket.setAttribute("width", "6");
+        socket.setAttribute("height", "5");
+        socket.setAttribute("rx", "1");
+        socket.setAttribute("fill", "#1b1f27");
+        g.appendChild(socket);
+
+        const bulb = document.createElementNS(ns, "path");
+        bulb.setAttribute("d", `M ${x - 4.5} ${y + 4} C ${x - 6} ${y + 12}, ${x - 3.5} ${y + 19}, ${x} ${y + 19} C ${x + 3.5} ${y + 19}, ${x + 6} ${y + 12}, ${x + 4.5} ${y + 4} Z`);
+        bulb.setAttribute("fill", color);
+        bulb.setAttribute("class", "bulb-glass");
+        bulb.style.animationDelay = `${-(i * 0.37) % 2.6}s`;
+        g.appendChild(bulb);
+
+        const highlight = document.createElementNS(ns, "ellipse");
+        highlight.setAttribute("cx", x - 1.5);
+        highlight.setAttribute("cy", y + 10);
+        highlight.setAttribute("rx", "1.2");
+        highlight.setAttribute("ry", "3");
+        highlight.setAttribute("fill", "rgba(255,255,255,0.65)");
+        g.appendChild(highlight);
+
+        svg.appendChild(g);
+      }
+    }
+
+    buildGarland(document.getElementById("topbarGarland"), 22, 1200, 12);
+    buildGarland(document.getElementById("cardGarland"), 12, 600, 10);
+
+    // Падающий снег
+    const canvas = document.getElementById("snowCanvas");
+    const ctx = canvas.getContext("2d");
+    let flakes = [];
+
+    function resizeSnow() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(110, Math.floor(canvas.width / 14));
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1.2 + Math.random() * 2.4,
+        speedY: 0.6 + Math.random() * 1.4,
+        drift: (Math.random() - 0.5) * 0.6,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.35 + Math.random() * 0.5
+      }));
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const f of flakes) {
+        f.y += f.speedY;
+        f.phase += 0.015;
+        f.x += f.drift + Math.sin(f.phase) * 0.35;
+
+        if (f.y > canvas.height + 10) {
+          f.y = -10;
+          f.x = Math.random() * canvas.width;
+        }
+        if (f.x > canvas.width + 10) f.x = -10;
+        if (f.x < -10) f.x = canvas.width + 10;
+
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(180, 200, 225, ${f.alpha})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    resizeSnow();
+    window.addEventListener("resize", resizeSnow);
+    drawSnow();
+
+    // Таймеры (UTC+7)
     const target28 = new Date("2026-12-28T00:00:00+07:00").getTime();
     const target31 = new Date("2026-12-31T00:00:00+07:00").getTime();
 
