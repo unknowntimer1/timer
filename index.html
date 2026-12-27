@@ -227,6 +227,32 @@
       color: rgba(255, 232, 185, 0.6);
     }
 
+    /* Покачивание и свечение лампочек */
+    .bulb-group {
+      transform-box: fill-box;
+      transform-origin: center top;
+      animation: bulbSwing 3.2s ease-in-out infinite;
+    }
+    .bulb-halo {
+      animation: haloPulse 2.4s ease-in-out infinite;
+    }
+    .bulb-glass {
+      animation: bulbPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes bulbSwing {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+    @keyframes haloPulse {
+      0%, 100% { opacity: 0.16; transform: scale(0.88); }
+      50% { opacity: 0.55; transform: scale(1.22); }
+    }
+    @keyframes bulbPulse {
+      0%, 100% { opacity: 0.72; }
+      50% { opacity: 1; }
+    }
+
     @media (max-width: 480px) {
       .topbar { height: 156px; }
       .emblem-wrap, .emblem { width: 118px; height: 118px; }
@@ -316,7 +342,24 @@
       for (let i = 0; i < segments; i++) {
         const x = i * step + step * 0.5;
         const y = 4 + sag;
+        const cy = y + 10.5;
         const color = colors[i % colors.length];
+        const swingDelay = -((i * 0.35) % 3.2).toFixed(2) + "s";
+        const blinkDelay = -((i * 0.41) % 2.4).toFixed(2) + "s";
+
+        const g = document.createElementNS(ns, "g");
+        g.setAttribute("class", "bulb-group");
+        g.style.animationDelay = swingDelay;
+
+        const halo = document.createElementNS(ns, "circle");
+        halo.setAttribute("cx", x.toFixed(1));
+        halo.setAttribute("cy", cy.toFixed(1));
+        halo.setAttribute("r", "13");
+        halo.setAttribute("fill", color);
+        halo.setAttribute("class", "bulb-halo");
+        halo.style.transformOrigin = x.toFixed(1) + "px " + cy.toFixed(1) + "px";
+        halo.style.animationDelay = blinkDelay;
+        g.appendChild(halo);
 
         const socket = document.createElementNS(ns, "rect");
         socket.setAttribute("x", (x - 3.2).toFixed(1));
@@ -325,21 +368,25 @@
         socket.setAttribute("height", "5");
         socket.setAttribute("rx", "1.2");
         socket.setAttribute("fill", "#1b1f27");
-        svg.appendChild(socket);
+        g.appendChild(socket);
 
         const bulb = document.createElementNS(ns, "circle");
         bulb.setAttribute("cx", x.toFixed(1));
-        bulb.setAttribute("cy", (y + 10.5).toFixed(1));
+        bulb.setAttribute("cy", cy.toFixed(1));
         bulb.setAttribute("r", "6.4");
         bulb.setAttribute("fill", color);
-        svg.appendChild(bulb);
+        bulb.setAttribute("class", "bulb-glass");
+        bulb.style.animationDelay = blinkDelay;
+        g.appendChild(bulb);
 
         const highlight = document.createElementNS(ns, "circle");
         highlight.setAttribute("cx", (x - 2).toFixed(1));
         highlight.setAttribute("cy", (y + 8.3).toFixed(1));
         highlight.setAttribute("r", "1.8");
-        highlight.setAttribute("fill", "rgba(255,255,255,0.72)");
-        svg.appendChild(highlight);
+        highlight.setAttribute("fill", "rgba(255,255,255,0.78)");
+        g.appendChild(highlight);
+
+        svg.appendChild(g);
       }
     }
 
