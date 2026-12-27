@@ -6,7 +6,6 @@
   <title>Таймер</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-
     body {
       background:
         radial-gradient(circle at 50% 0%, rgba(255, 200, 110, 0.09) 0%, transparent 48%),
@@ -162,35 +161,6 @@
       width: 100%;
       height: auto;
       display: block;
-      filter: brightness(var(--photo-brightness, 1));
-      transition: filter 0.25s ease;
-    }
-
-    .secret-link {
-      position: absolute;
-      left: 50%;
-      bottom: 18%;
-      transform: translateX(-50%) rotate(-8deg);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-decoration: none;
-      color: rgba(255, 255, 255, var(--link-opacity, 0.02));
-      text-shadow: 0 0 var(--link-glow, 0px) rgba(255, 255, 255, 0.9);
-      white-space: nowrap;
-      padding: 4px 6px;
-    }
-
-    .brightness-bar {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.65);
-      background: rgba(255, 255, 255, 0.06);
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .garland-card {
@@ -231,7 +201,6 @@
       color: rgba(255, 232, 185, 0.6);
     }
 
-    /* Свечение и мигание гирлянды */
     .bulb-group {
       transform-box: fill-box;
       transform-origin: center top;
@@ -279,7 +248,6 @@
 
   <main class="main">
     <div class="top-block">
-
       <div class="timer-grid timer-simple" id="timer28">
         <div class="time-unit"><span class="time-val" id="t28d">00</span><span class="time-label">дни</span></div>
         <span class="time-sep">:</span>
@@ -292,16 +260,7 @@
 
       <div class="reveal-wrap" id="revealWrap">
         <img src="reveal.png" alt="" class="reveal-photo" id="revealPhoto">
-        <a class="secret-link" id="secretLink" href="https://mr-o.casearchive.workers.dev/" target="_blank" rel="noopener noreferrer">
-          mr-o.casearchive.workers.dev
-        </a>
       </div>
-
-      <label class="brightness-bar" id="brightnessBar">
-        <span>Яркость</span>
-        <input type="range" id="brightnessSlider" min="100" max="200" value="100">
-        <span id="brightnessVal">100%</span>
-      </label>
     </div>
 
     <div class="garland-card">
@@ -339,7 +298,9 @@
         const x1 = i * step;
         const x2 = (i + 1) * step;
         const cx = (x1 + x2) / 2;
-        d += (i === 0 ? "M " + x1 + " 4 " : "") + "Q " + cx + " " + (4 + sag * 2) + " " + x2 + " 4 ";
+
+        d += (i === 0 ? "M " + x1 + " 4 " : "") +
+          "Q " + cx + " " + (4 + sag * 2) + " " + x2 + " 4 ";
       }
 
       const wire = document.createElementNS(ns, "path");
@@ -354,6 +315,7 @@
         const y = 4 + sag;
         const cy = y + 10.5;
         const color = colors[i % colors.length];
+
         const swingDelay = -((i * 0.37) % 3.6).toFixed(2) + "s";
         const glowDelay = -((i * 0.43) % 2.1).toFixed(2) + "s";
 
@@ -465,34 +427,9 @@
       requestAnimationFrame(drawSnow);
     }
 
-    // ТЕСТ: первый таймер закончится через 10 секунд
-    const target28 = Date.now() + 10000;
-
-    // Второй таймер оставлен без изменений
+    const target28 = Date.now() + 10000; // ТЕСТ: первый таймер закончится через 10 секунд
     const target31 = new Date("2026-12-31T00:00:00+07:00").getTime();
-
-    const slider = document.getElementById("brightnessSlider");
-    const valLabel = document.getElementById("brightnessVal");
     const wrap = document.getElementById("revealWrap");
-
-    function syncBrightness() {
-      if (!slider || !wrap) return;
-
-      const pct = Number(slider.value);
-      const t = (pct - 100) / 100;
-
-      if (valLabel) valLabel.textContent = pct + "%";
-
-      wrap.style.setProperty("--photo-brightness", (pct / 100).toFixed(2));
-
-      const opacity = t < 0.85 ? 0.02 : 0.02 + ((t - 0.85) / 0.15) * 0.93;
-
-      wrap.style.setProperty("--link-opacity", opacity.toFixed(3));
-      wrap.style.setProperty("--link-glow", (t > 0.85 ? 6 : 0) + "px");
-    }
-
-    if (slider) slider.addEventListener("input", syncBrightness);
-    syncBrightness();
 
     function splitDiff(diff) {
       if (diff <= 0) return ["00", "00", "00", "00"];
@@ -509,12 +446,10 @@
       const now = Date.now();
       const diff28 = target28 - now;
       const timer28El = document.getElementById("timer28");
-      const barEl = document.getElementById("brightnessBar");
 
       if (diff28 <= 0) {
         if (timer28El) timer28El.style.display = "none";
         if (wrap) wrap.style.display = "block";
-        if (barEl) barEl.style.display = "flex";
       } else {
         const [d, h, m, s] = splitDiff(diff28);
 
