@@ -28,7 +28,6 @@
       z-index: 50;
     }
 
-    /* Плавный переход шапки в общий фон без рамки */
     .topbar {
       position: relative;
       width: 100%;
@@ -51,7 +50,7 @@
       left: 0;
       top: 0;
       width: 100%;
-      height: 48px;
+      height: 56px;
       pointer-events: none;
       z-index: 1;
       display: block;
@@ -195,7 +194,7 @@
       background: linear-gradient(180deg, #1e2434 0%, #0f131c 100%);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 26px;
-      padding: 56px 38px 34px;
+      padding: 60px 38px 34px;
       box-shadow: 0 26px 60px rgba(0, 0, 0, 0.5);
       overflow: hidden;
       width: min(620px, 94vw);
@@ -206,7 +205,7 @@
       left: 0;
       top: 0;
       width: 100%;
-      height: 44px;
+      height: 54px;
       pointer-events: none;
       display: block;
     }
@@ -227,36 +226,31 @@
       color: rgba(255, 232, 185, 0.6);
     }
 
-    /* Покачивание и свечение лампочек */
+    /* Лёгкое покачивание провода/лампочек и живое мигание */
     .bulb-group {
       transform-box: fill-box;
       transform-origin: center top;
-      animation: bulbSwing 3.2s ease-in-out infinite;
+      animation: bulbSwing 3.8s ease-in-out infinite;
     }
-    .bulb-halo {
-      animation: haloPulse 2.4s ease-in-out infinite;
-    }
-    .bulb-glass {
-      animation: bulbPulse 2.4s ease-in-out infinite;
+    .bulb-blink {
+      animation: bulbBlink 1.8s ease-in-out infinite;
     }
 
     @keyframes bulbSwing {
-      0%, 100% { transform: rotate(-4deg); }
-      50% { transform: rotate(4deg); }
+      0%, 100% { transform: rotate(-2.5deg); }
+      50% { transform: rotate(2.5deg); }
     }
-    @keyframes haloPulse {
-      0%, 100% { opacity: 0.16; transform: scale(0.88); }
-      50% { opacity: 0.55; transform: scale(1.22); }
-    }
-    @keyframes bulbPulse {
-      0%, 100% { opacity: 0.72; }
-      50% { opacity: 1; }
+    @keyframes bulbBlink {
+      0%   { opacity: 0.25; }
+      35%  { opacity: 1; }
+      65%  { opacity: 0.9; }
+      100% { opacity: 0.25; }
     }
 
     @media (max-width: 480px) {
       .topbar { height: 156px; }
       .emblem-wrap, .emblem { width: 118px; height: 118px; }
-      .garland-card { padding: 48px 14px 26px; border-radius: 20px; }
+      .garland-card { padding: 52px 14px 26px; border-radius: 20px; }
       .time-label { font-size: 9px; letter-spacing: 0.1em; }
     }
   </style>
@@ -313,7 +307,7 @@
   </main>
 
   <script>
-    function buildGarland(svg, height, sag, spacing) {
+    function buildGarland(svg, height, sag, spacing, prefix) {
       if (!svg) return;
       const ns = "http://www.w3.org/2000/svg";
       const colors = ["#ffbe55", "#ff6b6b", "#7ce0a8", "#7cc6fe", "#ffd97d", "#ff8fa3"];
@@ -323,6 +317,39 @@
 
       svg.setAttribute("viewBox", "0 0 " + width + " " + height);
       svg.innerHTML = "";
+
+      const defs = document.createElementNS(ns, "defs");
+      colors.forEach((color, idx) => {
+        const grad = document.createElementNS(ns, "radialGradient");
+        grad.setAttribute("id", prefix + "-grad-" + idx);
+        grad.setAttribute("cx", "50%");
+        grad.setAttribute("cy", "45%");
+        grad.setAttribute("r", "55%");
+
+        const s1 = document.createElementNS(ns, "stop");
+        s1.setAttribute("offset", "0%");
+        s1.setAttribute("stop-color", "#ffffff");
+        s1.setAttribute("stop-opacity", "0.95");
+
+        const s2 = document.createElementNS(ns, "stop");
+        s2.setAttribute("offset", "35%");
+        s2.setAttribute("stop-color", color);
+        s2.setAttribute("stop-opacity", "1");
+
+        const s3 = document.createElementNS(ns, "stop");
+        s3.setAttribute("offset", "72%");
+        s3.setAttribute("stop-color", color);
+        s3.setAttribute("stop-opacity", "0.35");
+
+        const s4 = document.createElementNS(ns, "stop");
+        s4.setAttribute("offset", "100%");
+        s4.setAttribute("stop-color", color);
+        s4.setAttribute("stop-opacity", "0");
+
+        grad.append(s1, s2, s3, s4);
+        defs.appendChild(grad);
+      });
+      svg.appendChild(defs);
 
       let d = "";
       for (let i = 0; i < segments; i++) {
@@ -343,23 +370,14 @@
         const x = i * step + step * 0.5;
         const y = 4 + sag;
         const cy = y + 10.5;
-        const color = colors[i % colors.length];
-        const swingDelay = -((i * 0.35) % 3.2).toFixed(2) + "s";
-        const blinkDelay = -((i * 0.41) % 2.4).toFixed(2) + "s";
+        const colorIdx = i % colors.length;
+        const color = colors[colorIdx];
+        const swingDelay = -((i * 0.37) % 3.8).toFixed(2) + "s";
+        const blinkDelay = -((i * 0.53) % 1.8).toFixed(2) + "s";
 
         const g = document.createElementNS(ns, "g");
         g.setAttribute("class", "bulb-group");
         g.style.animationDelay = swingDelay;
-
-        const halo = document.createElementNS(ns, "circle");
-        halo.setAttribute("cx", x.toFixed(1));
-        halo.setAttribute("cy", cy.toFixed(1));
-        halo.setAttribute("r", "13");
-        halo.setAttribute("fill", color);
-        halo.setAttribute("class", "bulb-halo");
-        halo.style.transformOrigin = x.toFixed(1) + "px " + cy.toFixed(1) + "px";
-        halo.style.animationDelay = blinkDelay;
-        g.appendChild(halo);
 
         const socket = document.createElementNS(ns, "rect");
         socket.setAttribute("x", (x - 3.2).toFixed(1));
@@ -370,30 +388,40 @@
         socket.setAttribute("fill", "#1b1f27");
         g.appendChild(socket);
 
+        const blinkLayer = document.createElementNS(ns, "g");
+        blinkLayer.setAttribute("class", "bulb-blink");
+        blinkLayer.style.animationDelay = blinkDelay;
+
+        const glow = document.createElementNS(ns, "circle");
+        glow.setAttribute("cx", x.toFixed(1));
+        glow.setAttribute("cy", cy.toFixed(1));
+        glow.setAttribute("r", "17");
+        glow.setAttribute("fill", "url(#" + prefix + "-grad-" + colorIdx + ")");
+        blinkLayer.appendChild(glow);
+
         const bulb = document.createElementNS(ns, "circle");
         bulb.setAttribute("cx", x.toFixed(1));
         bulb.setAttribute("cy", cy.toFixed(1));
-        bulb.setAttribute("r", "6.4");
+        bulb.setAttribute("r", "6.2");
         bulb.setAttribute("fill", color);
-        bulb.setAttribute("class", "bulb-glass");
-        bulb.style.animationDelay = blinkDelay;
-        g.appendChild(bulb);
+        blinkLayer.appendChild(bulb);
 
         const highlight = document.createElementNS(ns, "circle");
         highlight.setAttribute("cx", (x - 2).toFixed(1));
         highlight.setAttribute("cy", (y + 8.3).toFixed(1));
-        highlight.setAttribute("r", "1.8");
-        highlight.setAttribute("fill", "rgba(255,255,255,0.78)");
-        g.appendChild(highlight);
+        highlight.setAttribute("r", "1.7");
+        highlight.setAttribute("fill", "rgba(255,255,255,0.85)");
+        blinkLayer.appendChild(highlight);
 
+        g.appendChild(blinkLayer);
         svg.appendChild(g);
       }
     }
 
     function renderGarlands() {
       const isMobile = window.innerWidth <= 480;
-      buildGarland(document.getElementById("topbarGarland"), 48, isMobile ? 9 : 11, isMobile ? 48 : 56);
-      buildGarland(document.getElementById("cardGarland"), 44, isMobile ? 8 : 10, isMobile ? 46 : 54);
+      buildGarland(document.getElementById("topbarGarland"), 56, isMobile ? 9 : 11, isMobile ? 48 : 56, "top");
+      buildGarland(document.getElementById("cardGarland"), 54, isMobile ? 8 : 10, isMobile ? 46 : 54, "card");
     }
 
     const canvas = document.getElementById("snowCanvas");
