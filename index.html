@@ -231,7 +231,7 @@
       color: rgba(255, 232, 185, 0.6);
     }
 
-    /* Тёплое свечение и мигание самих лампочек */
+    /* Свечение и мигание гирлянды */
     .bulb-group {
       transform-box: fill-box;
       transform-origin: center top;
@@ -279,6 +279,7 @@
 
   <main class="main">
     <div class="top-block">
+
       <div class="timer-grid timer-simple" id="timer28">
         <div class="time-unit"><span class="time-val" id="t28d">00</span><span class="time-label">дни</span></div>
         <span class="time-sep">:</span>
@@ -464,8 +465,12 @@
       requestAnimationFrame(drawSnow);
     }
 
-    const target28 = new Date("2026-12-28T00:00:00+07:00").getTime();
+    // ТЕСТ: первый таймер закончится через 10 секунд
+    const target28 = Date.now() + 10000;
+
+    // Второй таймер оставлен без изменений
     const target31 = new Date("2026-12-31T00:00:00+07:00").getTime();
+
     const slider = document.getElementById("brightnessSlider");
     const valLabel = document.getElementById("brightnessVal");
     const wrap = document.getElementById("revealWrap");
