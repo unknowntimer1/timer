@@ -15,10 +15,10 @@
       flex-direction: column;
     }
 
-    /* Шапка как на скриншоте: тёмная полоса в самом верху, эмблема по центру */
+    /* Шапка: тёмная полоса в самом верху, эмблема по центру */
     .topbar {
       width: 100%;
-      height: 54px;
+      height: 104px;
       background-color: #14171f;
       display: flex;
       align-items: center;
@@ -28,8 +28,8 @@
       z-index: 10;
     }
     .emblem {
-      width: 36px;
-      height: 36px;
+      width: 84px;
+      height: 84px;
       border-radius: 50%;
       object-fit: cover;
       background-color: #ffffff;
@@ -151,6 +151,8 @@
       100% { text-shadow: 0 0 10px rgba(255, 230, 150, 1), 0 0 24px rgba(255, 180, 30, 0.9), 0 0 46px rgba(255, 94, 0, 0.75); }
     }
     @media (max-width: 480px) {
+      .topbar { height: 84px; }
+      .emblem { width: 64px; height: 64px; }
       .garland-box { padding: 20px 18px; }
       .lights { gap: 6px; }
       .bulb { width: 8px; height: 8px; }
