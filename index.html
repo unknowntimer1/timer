@@ -1,483 +1,999 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Таймер</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      background:
-        radial-gradient(circle at 50% 0%, rgba(255, 200, 110, 0.09) 0%, transparent 48%),
-        radial-gradient(circle at 80% 70%, rgba(124, 198, 254, 0.06) 0%, transparent 42%),
-        linear-gradient(180deg, #0c101a 0%, #121826 55%, #0b0f19 100%);
-      color: #f4f6fb;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: clip;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Таймер</title>
 
-    #snowCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 50;
-    }
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-    .topbar {
-      position: relative;
-      width: 100%;
-      height: 176px;
-      background: linear-gradient(
-        180deg,
-        rgba(6, 8, 13, 0.88) 0%,
-        rgba(10, 14, 23, 0.52) 58%,
-        rgba(12, 16, 26, 0) 100%
-      );
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 20;
-      overflow: hidden;
-    }
+body {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255,200,110,.09), transparent 48%),
+    radial-gradient(circle at 80% 70%, rgba(124,198,254,.06), transparent 42%),
+    linear-gradient(180deg,#0c101a 0%,#121826 55%,#0b0f19 100%);
+  color: #f4f6fb;
+  font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
 
-    .topbar-garland {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 76px;
-      pointer-events: none;
-      z-index: 1;
-      display: block;
-      overflow: visible;
-    }
+/* СНЕГ */
 
-    .emblem-wrap {
-      position: relative;
-      z-index: 2;
-      width: 132px;
-      height: 132px;
-      margin-top: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+#snowCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+  transition: opacity 1s;
+}
 
-    .emblem-wrap::before {
-      content: "";
-      position: absolute;
-      inset: -18px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 70%);
-      z-index: -1;
-    }
+/* ВЕРХНЯЯ ЧАСТЬ */
 
-    .emblem {
-      width: 132px;
-      height: 132px;
-      object-fit: contain;
-      filter: grayscale(1) invert(1) contrast(1.45) brightness(1.12);
-      display: block;
-    }
+.topbar {
+  position: relative;
+  width: 100%;
+  height: 176px;
+  background: linear-gradient(
+    180deg,
+    rgba(6,8,13,.88),
+    rgba(10,14,23,.52) 58%,
+    transparent
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  overflow: hidden;
+}
 
-    .main {
-      position: relative;
-      z-index: 10;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 28px 20px 56px;
-      gap: 42px;
-    }
+.topbar-garland {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 76px;
+  pointer-events: auto;
+  z-index: 3;
+  display: block;
+  overflow: visible;
+}
 
-    .top-block {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      min-height: 92px;
-    }
+.emblem-wrap {
+  position: relative;
+  z-index: 2;
+  width: 132px;
+  height: 132px;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-    .timer-grid {
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      gap: clamp(6px, 2vw, 14px);
-    }
+.emblem-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255,255,255,.16),
+    transparent 70%
+  );
+  z-index: -1;
+}
 
-    .time-unit {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-width: clamp(54px, 14vw, 88px);
-    }
+.emblem {
+  width: 132px;
+  height: 132px;
+  object-fit: contain;
+  filter: grayscale(1) invert(1) contrast(1.45) brightness(1.12);
+  display: block;
+}
 
-    .time-val, .time-sep {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-variant-numeric: tabular-nums;
-      line-height: 1;
-    }
+/* ОСНОВНОЙ БЛОК */
 
-    .time-sep {
-      opacity: 0.45;
-      padding-top: 2px;
-    }
+.main {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 28px 20px 56px;
+  gap: 42px;
+}
 
-    .time-label {
-      margin-top: 8px;
-      font-size: 10px;
-      font-weight: 500;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.48);
-    }
+.top-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  min-height: 92px;
+  width: 100%;
+}
 
-    .timer-simple .time-val,
-    .timer-simple .time-sep {
-      font-size: clamp(2rem, 6.5vw, 3.6rem);
-      font-weight: 700;
-      color: #f5f7fc;
-    }
+.timer-message {
+  color: rgba(255,255,255,.88);
+  font-size: clamp(13px,3.5vw,17px);
+  font-weight: 500;
+  letter-spacing: .025em;
+  text-align: center;
+  line-height: 1.5;
+  max-width: 90vw;
+  text-shadow: 0 2px 12px rgba(0,0,0,.4);
+}
 
-    .reveal-wrap {
-      position: relative;
-      display: none;
-      max-width: 340px;
-      width: 84vw;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-    }
+.timer-grid {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(6px,2vw,14px);
+}
 
-    .reveal-photo {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
+.time-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: clamp(54px,14vw,88px);
+}
 
-    .garland-card {
-      position: relative;
-      background: linear-gradient(180deg, #1e2434 0%, #0f131c 100%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 26px;
-      padding: 60px 38px 34px;
-      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.5);
-      overflow: hidden;
-      width: min(620px, 94vw);
-    }
+.time-val,
+.time-sep {
+  font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
 
-    .card-garland {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 72px;
-      pointer-events: none;
-      display: block;
-      overflow: visible;
-    }
+.time-sep {
+  opacity: .45;
+  padding-top: 2px;
+}
 
-    .timer-led .time-unit {
-      min-width: clamp(62px, 16vw, 108px);
-    }
+.time-label {
+  margin-top: 8px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.48);
+}
 
-    .timer-led .time-val,
-    .timer-led .time-sep {
-      font-size: clamp(2.1rem, 7.6vw, 4.6rem);
-      font-weight: 800;
-      color: #fff3cf;
-      text-shadow: 0 0 18px rgba(255, 185, 75, 0.45);
-    }
+.timer-simple .time-val,
+.timer-simple .time-sep {
+  font-size: clamp(2rem,6.5vw,3.6rem);
+  font-weight: 700;
+  color: #f5f7fc;
+}
 
-    .timer-led .time-label {
-      color: rgba(255, 232, 185, 0.6);
-    }
+/* ФОТО */
 
-    .bulb-group {
-      transform-box: fill-box;
-      transform-origin: center top;
-      animation: bulbSwing 3.6s ease-in-out infinite;
-    }
+.reveal-wrap {
+  position: relative;
+  display: none;
+  max-width: 340px;
+  width: 84vw;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 20px 50px rgba(0,0,0,.55);
+}
 
-    .bulb-glass {
-      animation: bulbGlow 2.1s ease-in-out infinite;
-    }
+.reveal-photo {
+  width: 100%;
+  height: auto;
+  display: block;
+}
 
-    @keyframes bulbSwing {
-      0%, 100% { transform: rotate(-2.5deg); }
-      50% { transform: rotate(2.5deg); }
-    }
+/* КАРТОЧКА */
 
-    @keyframes bulbGlow {
-      0%, 100% {
-        opacity: 0.48;
-        filter: brightness(0.8) drop-shadow(0 0 3px currentColor);
-      }
-      50% {
-        opacity: 1;
-        filter: brightness(1.35) drop-shadow(0 0 10px currentColor) drop-shadow(0 0 18px currentColor);
-      }
-    }
+.garland-card {
+  position: relative;
+  background: linear-gradient(180deg,#1e2434,#0f131c);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 26px;
+  padding: 60px 38px 34px;
+  box-shadow: 0 26px 60px rgba(0,0,0,.5);
+  overflow: hidden;
+  width: min(620px,94vw);
+}
 
-    @media (max-width: 480px) {
-      .topbar { height: 156px; }
-      .emblem-wrap, .emblem { width: 118px; height: 118px; }
-      .garland-card { padding: 52px 14px 26px; border-radius: 20px; }
-      .time-label { font-size: 9px; letter-spacing: 0.1em; }
-    }
-  </style>
+.card-garland {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 72px;
+  pointer-events: none;
+  display: block;
+  overflow: visible;
+}
+
+.timer-led .time-unit {
+  min-width: clamp(62px,16vw,108px);
+}
+
+.timer-led .time-val,
+.timer-led .time-sep {
+  font-size: clamp(2.1rem,7.6vw,4.6rem);
+  font-weight: 800;
+  color: #fff3cf;
+  text-shadow: 0 0 18px rgba(255,185,75,.45);
+}
+
+.timer-led .time-label {
+  color: rgba(255,232,185,.6);
+}
+
+/* ЛАМПОЧКИ */
+
+.bulb-group {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: bulbSwing 3.6s ease-in-out infinite;
+}
+
+.bulb-glass {
+  animation: bulbGlow 2.1s ease-in-out infinite;
+}
+
+@keyframes bulbSwing {
+  0%,100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+
+@keyframes bulbGlow {
+  0%,100% {
+    opacity: .48;
+    filter: brightness(.8) drop-shadow(0 0 3px currentColor);
+  }
+  50% {
+    opacity: 1;
+    filter:
+      brightness(1.35)
+      drop-shadow(0 0 10px currentColor)
+      drop-shadow(0 0 18px currentColor);
+  }
+}
+
+/* ПЕРЕГОРЕВШИЕ ЛАМПОЧКИ */
+
+.bulb-group.broken .bulb-glass {
+  animation: none !important;
+  opacity: .2 !important;
+  filter: grayscale(1) brightness(.35) !important;
+}
+
+.bulb-group.broken {
+  animation: none !important;
+  opacity: .65;
+}
+
+/* ИНТЕРАКТИВНАЯ ЛАМПОЧКА */
+
+#topbarGarland .target-bulb {
+  cursor: pointer;
+  pointer-events: auto;
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#topbarGarland .target-bulb:focus,
+#topbarGarland .target-bulb:focus-visible,
+#topbarGarland .target-bulb:active {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+#topbarGarland .target-bulb::-moz-focus-inner {
+  border: 0;
+}
+
+/* АНИМАЦИЯ ПОЛОМКИ */
+
+#topbarGarland .target-bulb.breaking {
+  animation: bulbBreaking .45s ease-in-out;
+}
+
+#topbarGarland .target-bulb.breaking .bulb-glass {
+  animation: bulbFail .45s ease-in-out !important;
+}
+
+@keyframes bulbBreaking {
+  0% { transform: rotate(0deg); }
+  15% { transform: rotate(-13deg); }
+  30% { transform: rotate(11deg); }
+  45% { transform: rotate(-8deg); }
+  60% { transform: rotate(6deg); }
+  75% { transform: rotate(-3deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes bulbFail {
+  0% {
+    opacity: 1;
+    filter: brightness(1.5);
+  }
+  15% {
+    opacity: .1;
+    filter: brightness(.2);
+  }
+  30% {
+    opacity: 1;
+    filter: brightness(2);
+  }
+  45% {
+    opacity: .15;
+    filter: brightness(.2);
+  }
+  60% {
+    opacity: .8;
+    filter: brightness(1.5);
+  }
+  75% {
+    opacity: .2;
+    filter: brightness(.3);
+  }
+  100% {
+    opacity: .08;
+    filter: brightness(.1);
+  }
+}
+
+/* ОБЩЕЕ ОТКЛЮЧЕНИЕ */
+
+body.blackout .bulb-group {
+  animation: none !important;
+  opacity: .25;
+}
+
+body.blackout .bulb-glass {
+  animation: none !important;
+  filter: grayscale(1) brightness(.1) !important;
+  opacity: .12 !important;
+}
+
+body.blackout .main,
+body.blackout .topbar {
+  filter: brightness(.12);
+}
+
+body.blackout #snowCanvas {
+  opacity: 0;
+}
+
+/* ЗАТЕМНЕНИЕ ЭКРАНА */
+
+#blackoutOverlay {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  visibility: hidden;
+  z-index: 900;
+  pointer-events: none;
+  transition: opacity 2s, visibility 2s;
+}
+
+body.blackout #blackoutOverlay {
+  opacity: .97;
+  visibility: visible;
+}
+
+/* СЕКРЕТНОЕ СЛОВО: ЯД */
+
+#polibiy {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+}
+
+body.blackout #polibiy {
+  visibility: visible;
+  animation: polibiyAppear 1s forwards;
+}
+
+#polibiy span {
+  color: #f2f2f2;
+  font-family: "Courier New",monospace;
+  font-size: clamp(42px,12vw,110px);
+  font-weight: bold;
+  letter-spacing: clamp(5px,2vw,16px);
+  text-shadow:
+    0 0 10px rgba(255,255,255,.9),
+    0 0 30px rgba(255,255,255,.6),
+    0 0 70px rgba(255,255,255,.3);
+  animation: polibiyFlicker 1.4s infinite;
+}
+
+@keyframes polibiyAppear {
+  to { opacity: 1; }
+}
+
+@keyframes polibiyFlicker {
+  0%,15%,18%,35%,38%,65%,100% { opacity: 1; }
+  16%,36%,70% { opacity: .12; }
+  72% { opacity: .75; }
+}
+
+/* МОБИЛЬНАЯ ВЕРСИЯ */
+
+@media (max-width:480px) {
+  .topbar {
+    height: 156px;
+  }
+
+  .emblem-wrap,
+  .emblem {
+    width: 118px;
+    height: 118px;
+  }
+
+  .garland-card {
+    padding: 52px 14px 26px;
+    border-radius: 20px;
+  }
+
+  .time-label {
+    font-size: 9px;
+    letter-spacing: .1em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #polibiy span {
+    animation-duration: 3s;
+  }
+}
+</style>
 </head>
+
 <body>
 
-  <canvas id="snowCanvas"></canvas>
+<canvas id="snowCanvas"></canvas>
 
-  <header class="topbar">
-    <svg class="topbar-garland" id="topbarGarland" aria-hidden="true"></svg>
-    <div class="emblem-wrap">
-      <img src="emblem.png" alt="" class="emblem">
-    </div>
-  </header>
+<header class="topbar">
+  <svg class="topbar-garland" id="topbarGarland"></svg>
 
-  <main class="main">
-    <div class="top-block">
-      <div class="timer-grid timer-simple" id="timer28">
-        <div class="time-unit"><span class="time-val" id="t28d">00</span><span class="time-label">дни</span></div>
-        <span class="time-sep">:</span>
-        <div class="time-unit"><span class="time-val" id="t28h">00</span><span class="time-label">часы</span></div>
-        <span class="time-sep">:</span>
-        <div class="time-unit"><span class="time-val" id="t28m">00</span><span class="time-label">минуты</span></div>
-        <span class="time-sep">:</span>
-        <div class="time-unit"><span class="time-val" id="t28s">00</span><span class="time-label">секунды</span></div>
-      </div>
+  <div class="emblem-wrap">
+    <img src="emblem.png" alt="" class="emblem">
+  </div>
+</header>
 
-      <div class="reveal-wrap" id="revealWrap">
-        <img src="reveal.png" alt="" class="reveal-photo" id="revealPhoto">
-      </div>
+<main class="main">
+
+  <div class="top-block">
+
+    <div class="timer-message" id="timerMessage">
+      Это должны видеть ВСЕ, кто к этому причастен.
     </div>
 
-    <div class="garland-card">
-      <svg class="card-garland" id="cardGarland" aria-hidden="true"></svg>
-      <div class="timer-grid timer-led" id="timer31">
-        <div class="time-unit"><span class="time-val" id="t31d">00</span><span class="time-label">дни</span></div>
-        <span class="time-sep">:</span>
-        <div class="time-unit"><span class="time-val" id="t31h">00</span><span class="time-label">часы</span></div>
-        <span class="time-sep">:</span>
-        <div class="time-unit"><span class="time-val" id="t31m">00</span><span class="time-label">минуты</span></div>
-        <span class="time-sep">:</span>
-        <div class="time-unit"><span class="time-val" id="t31s">00</span><span class="time-label">секунды</span></div>
+    <div class="timer-grid timer-simple" id="timer28">
+
+      <div class="time-unit">
+        <span class="time-val" id="t28d">00</span>
+        <span class="time-label">дни</span>
       </div>
+
+      <span class="time-sep">:</span>
+
+      <div class="time-unit">
+        <span class="time-val" id="t28h">00</span>
+        <span class="time-label">часы</span>
+      </div>
+
+      <span class="time-sep">:</span>
+
+      <div class="time-unit">
+        <span class="time-val" id="t28m">00</span>
+        <span class="time-label">минуты</span>
+      </div>
+
+      <span class="time-sep">:</span>
+
+      <div class="time-unit">
+        <span class="time-val" id="t28s">00</span>
+        <span class="time-label">секунды</span>
+      </div>
+
     </div>
-  </main>
 
-  <script>
-    function buildGarland(svg, height, sag, spacing) {
-      if (!svg) return;
+    <div class="reveal-wrap" id="revealWrap">
+      <img src="reveal.jpg" alt="" class="reveal-photo">
+    </div>
 
-      const ns = "http://www.w3.org/2000/svg";
-      const colors = ["#ffbe55", "#ff6b6b", "#7ce0a8", "#7cc6fe", "#ffd97d", "#ff8fa3"];
-      const width = Math.max(240, Math.round(svg.clientWidth || (svg.parentElement && svg.parentElement.clientWidth) || 360));
-      const segments = Math.max(5, Math.round(width / spacing));
-      const step = width / segments;
+  </div>
 
-      svg.setAttribute("viewBox", "0 0 " + width + " " + height);
-      svg.setAttribute("overflow", "visible");
-      svg.style.overflow = "visible";
-      svg.innerHTML = "";
+  <div class="garland-card">
 
-      let d = "";
+    <svg class="card-garland" id="cardGarland"></svg>
 
-      for (let i = 0; i < segments; i++) {
-        const x1 = i * step;
-        const x2 = (i + 1) * step;
-        const cx = (x1 + x2) / 2;
+    <div class="timer-grid timer-led" id="timer31">
 
-        d += (i === 0 ? "M " + x1 + " 4 " : "") +
-          "Q " + cx + " " + (4 + sag * 2) + " " + x2 + " 4 ";
-      }
+      <div class="time-unit">
+        <span class="time-val" id="t31d">00</span>
+        <span class="time-label">дни</span>
+      </div>
 
-      const wire = document.createElementNS(ns, "path");
-      wire.setAttribute("d", d);
-      wire.setAttribute("fill", "none");
-      wire.setAttribute("stroke", "#2e3545");
-      wire.setAttribute("stroke-width", "2.2");
-      svg.appendChild(wire);
+      <span class="time-sep">:</span>
 
-      for (let i = 0; i < segments; i++) {
-        const x = i * step + step * 0.5;
-        const y = 4 + sag;
-        const cy = y + 10.5;
-        const color = colors[i % colors.length];
+      <div class="time-unit">
+        <span class="time-val" id="t31h">00</span>
+        <span class="time-label">часы</span>
+      </div>
 
-        const swingDelay = -((i * 0.37) % 3.6).toFixed(2) + "s";
-        const glowDelay = -((i * 0.43) % 2.1).toFixed(2) + "s";
+      <span class="time-sep">:</span>
 
-        const g = document.createElementNS(ns, "g");
-        g.setAttribute("class", "bulb-group");
-        g.style.animationDelay = swingDelay;
+      <div class="time-unit">
+        <span class="time-val" id="t31m">00</span>
+        <span class="time-label">минуты</span>
+      </div>
 
-        const socket = document.createElementNS(ns, "rect");
-        socket.setAttribute("x", (x - 3.2).toFixed(1));
-        socket.setAttribute("y", (y - 1).toFixed(1));
-        socket.setAttribute("width", "6.4");
-        socket.setAttribute("height", "5");
-        socket.setAttribute("rx", "1.2");
-        socket.setAttribute("fill", "#1b1f27");
-        g.appendChild(socket);
+      <span class="time-sep">:</span>
 
-        const bulb = document.createElementNS(ns, "circle");
-        bulb.setAttribute("cx", x.toFixed(1));
-        bulb.setAttribute("cy", cy.toFixed(1));
-        bulb.setAttribute("r", "6.4");
-        bulb.setAttribute("fill", color);
-        bulb.setAttribute("stroke", "rgba(255, 255, 255, 0.35)");
-        bulb.setAttribute("stroke-width", "1");
-        bulb.setAttribute("class", "bulb-glass");
-        bulb.style.color = color;
-        bulb.style.animationDelay = glowDelay;
-        g.appendChild(bulb);
+      <div class="time-unit">
+        <span class="time-val" id="t31s">00</span>
+        <span class="time-label">секунды</span>
+      </div>
 
-        const highlight = document.createElementNS(ns, "circle");
-        highlight.setAttribute("cx", (x - 2).toFixed(1));
-        highlight.setAttribute("cy", (y + 8.3).toFixed(1));
-        highlight.setAttribute("r", "1.8");
-        highlight.setAttribute("fill", "rgba(255,255,255,0.78)");
-        g.appendChild(highlight);
+    </div>
+  </div>
 
-        svg.appendChild(g);
-      }
+</main>
+
+<div id="blackoutOverlay"></div>
+
+<div id="polibiy">
+  <span>ЯД</span>
+</div>
+
+<script>
+
+/* ПЕРЕМЕННЫЕ */
+
+let damageCount = 0;
+let blackoutStarted = false;
+
+const ns = "http://www.w3.org/2000/svg";
+
+/* СОЗДАНИЕ ГИРЛЯНДЫ */
+
+function buildGarland(svg,height,sag,spacing,isInteractive=false) {
+  if (!svg) return;
+
+  const colors = [
+    "#ffbe55",
+    "#ff6b6b",
+    "#7ce0a8",
+    "#7cc6fe",
+    "#ffd97d",
+    "#ff8fa3"
+  ];
+
+  const width = Math.max(
+    240,
+    Math.round(
+      svg.clientWidth ||
+      svg.parentElement.clientWidth ||
+      360
+    )
+  );
+
+  const segments = Math.max(
+    isInteractive ? 20 : 5,
+    Math.round(width / spacing)
+  );
+
+  const step = width / segments;
+
+  let d = "";
+
+  for (let i=0;i<segments;i++) {
+    const x1 = i*step;
+    const x2 = (i+1)*step;
+    const cx = (x1+x2)/2;
+
+    d += (i===0 ? `M ${x1} 4 ` : "") +
+      `Q ${cx} ${4+sag*2} ${x2} 4 `;
+  }
+
+  const wire = document.createElementNS(ns,"path");
+
+  wire.setAttribute("d",d);
+  wire.setAttribute("fill","none");
+  wire.setAttribute("stroke","#2e3545");
+  wire.setAttribute("stroke-width","2.2");
+
+  svg.setAttribute("viewBox",`0 0 ${width} ${height}`);
+  svg.setAttribute("overflow","visible");
+  svg.innerHTML = "";
+  svg.appendChild(wire);
+
+  for (let i=0;i<segments;i++) {
+
+    const x = i*step+step*.5;
+    const y = 4+sag;
+    const cy = y+10.5;
+    const color = colors[i%colors.length];
+
+    const g = document.createElementNS(ns,"g");
+
+    g.setAttribute("class","bulb-group");
+    g.setAttribute("data-bulb-index",i+1);
+
+    g.style.animationDelay =
+      -((i*.37)%3.6).toFixed(2)+"s";
+
+    const initiallyBroken = isInteractive
+      ? [4,9,19].includes(i+1)
+      : [3,8].includes(i+1);
+
+    if (initiallyBroken) {
+      g.classList.add("broken");
     }
 
-    function renderGarlands() {
-      const isMobile = window.innerWidth <= 480;
-
-      buildGarland(
-        document.getElementById("topbarGarland"),
-        76,
-        isMobile ? 9 : 11,
-        isMobile ? 48 : 56
-      );
-
-      buildGarland(
-        document.getElementById("cardGarland"),
-        72,
-        isMobile ? 8 : 10,
-        isMobile ? 46 : 54
-      );
+    if (isInteractive && i===13) {
+      g.classList.add("target-bulb");
+      g.setAttribute("role","button");
+      g.setAttribute("tabindex","0");
+      g.setAttribute("aria-label","Четырнадцатая лампочка");
     }
 
-    const canvas = document.getElementById("snowCanvas");
-    const ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
-    let flakes = [];
+    const socket = document.createElementNS(ns,"rect");
 
-    function resizeSnow() {
-      if (!canvas || !ctx) return;
+    socket.setAttribute("x",x-3.2);
+    socket.setAttribute("y",y-1);
+    socket.setAttribute("width","6.4");
+    socket.setAttribute("height","5");
+    socket.setAttribute("rx","1.2");
+    socket.setAttribute("fill","#1b1f27");
 
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+    g.appendChild(socket);
 
-      const count = Math.min(130, Math.floor(canvas.width / 11));
+    const bulb = document.createElementNS(ns,"circle");
 
-      flakes = Array.from({ length: count }, (_, i) => {
-        const far = i % 3 !== 0;
+    bulb.setAttribute("cx",x);
+    bulb.setAttribute("cy",cy);
+    bulb.setAttribute("r","6.4");
+    bulb.setAttribute("fill",color);
+    bulb.setAttribute("stroke","rgba(255,255,255,.35)");
+    bulb.setAttribute("stroke-width","1");
+    bulb.setAttribute("class","bulb-glass");
 
-        return {
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          r: far ? 0.9 + Math.random() * 1.1 : 2.1 + Math.random() * 1.9,
-          speedY: far ? 0.4 + Math.random() * 0.6 : 1.0 + Math.random() * 1.1,
-          drift: (Math.random() - 0.5) * 0.5,
-          phase: Math.random() * Math.PI * 2,
-          alpha: far ? 0.25 + Math.random() * 0.3 : 0.55 + Math.random() * 0.35
-        };
-      });
-    }
+    bulb.style.color = color;
+    bulb.style.animationDelay =
+      -((i*.43)%2.1).toFixed(2)+"s";
 
-    function drawSnow() {
-      if (!canvas || !ctx) return;
+    g.appendChild(bulb);
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const highlight = document.createElementNS(ns,"circle");
 
-      for (const f of flakes) {
-        f.y += f.speedY;
-        f.phase += 0.015;
-        f.x += f.drift + Math.sin(f.phase) * 0.35;
+    highlight.setAttribute("cx",x-2);
+    highlight.setAttribute("cy",y+8.3);
+    highlight.setAttribute("r","1.8");
+    highlight.setAttribute("fill","rgba(255,255,255,.78)");
 
-        if (f.y > canvas.height + 10) {
-          f.y = -10;
-          f.x = Math.random() * canvas.width;
-        }
+    g.appendChild(highlight);
 
-        if (f.x > canvas.width + 10) f.x = -10;
-        if (f.x < -10) f.x = canvas.width + 10;
+    svg.appendChild(g);
+  }
+}
 
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255,255,255," + f.alpha + ")";
-        ctx.fill();
-      }
+/* ПЕРЕРИСОВКА ГИРЛЯНД */
 
-      requestAnimationFrame(drawSnow);
-    }
+function renderGarlands() {
 
-    const target28 = new Date("2026-12-28T00:00:00+07:00").getTime();
-    const target31 = new Date("2026-12-31T00:00:00+07:00").getTime();
-    const wrap = document.getElementById("revealWrap");
+  const isMobile = window.innerWidth<=480;
 
-    function splitDiff(diff) {
-      if (diff <= 0) return ["00", "00", "00", "00"];
+  buildGarland(
+    document.getElementById("topbarGarland"),
+    76,
+    isMobile?9:11,
+    isMobile?48:56,
+    true
+  );
 
-      return [
-        String(Math.floor(diff / 86400000)).padStart(2, "0"),
-        String(Math.floor((diff / 3600000) % 24)).padStart(2, "0"),
-        String(Math.floor((diff / 60000) % 60)).padStart(2, "0"),
-        String(Math.floor((diff / 1000) % 60)).padStart(2, "0")
-      ];
-    }
+  buildGarland(
+    document.getElementById("cardGarland"),
+    72,
+    isMobile?8:10,
+    isMobile?46:54,
+    false
+  );
 
-    function updateTimers() {
-      const now = Date.now();
-      const diff28 = target28 - now;
-      const timer28El = document.getElementById("timer28");
+  restoreDamage();
 
-      if (diff28 <= 0) {
-        if (timer28El) timer28El.style.display = "none";
-        if (wrap) wrap.style.display = "block";
-      } else {
-        const [d, h, m, s] = splitDiff(diff28);
-
-        document.getElementById("t28d").textContent = d;
-        document.getElementById("t28h").textContent = h;
-        document.getElementById("t28m").textContent = m;
-        document.getElementById("t28s").textContent = s;
-      }
-
-      const [d31, h31, m31, s31] = splitDiff(target31 - now);
-
-      document.getElementById("t31d").textContent = d31;
-      document.getElementById("t31h").textContent = h31;
-      document.getElementById("t31m").textContent = m31;
-      document.getElementById("t31s").textContent = s31;
-    }
-
-    renderGarlands();
-    resizeSnow();
-
-    window.addEventListener("resize", () => {
-      renderGarlands();
-      resizeSnow();
+  if (blackoutStarted) {
+    document.querySelectorAll(".bulb-group").forEach(bulb=>{
+      bulb.classList.add("broken");
     });
+  }
 
-    drawSnow();
-    updateTimers();
-    setInterval(updateTimers, 1000);
-  </script>
+  attachTargetListener();
+}
+
+/* ВОССТАНОВЛЕНИЕ ПОВРЕЖДЕНИЯ */
+
+function restoreDamage() {
+
+  const target = document.querySelector(
+    "#topbarGarland .target-bulb"
+  );
+
+  if (!target || damageCount===0) return;
+
+  const bulb = target.querySelector(".bulb-glass");
+
+  if (!bulb) return;
+
+  const brightness = Math.max(
+    .08,
+    1-damageCount*.18
+  );
+
+  bulb.style.animation = "none";
+  bulb.style.opacity = brightness;
+  bulb.style.filter = `brightness(${brightness})`;
+}
+
+/* ПОЛОМКА 14-Й ЛАМПОЧКИ */
+
+function damageTargetBulb() {
+
+  if (blackoutStarted || damageCount>=5) return;
+
+  const target = document.querySelector(
+    "#topbarGarland .target-bulb"
+  );
+
+  if (!target) return;
+
+  damageCount++;
+
+  const bulb = target.querySelector(".bulb-glass");
+
+  if (bulb) {
+
+    bulb.style.animation = "none";
+
+    const brightness = Math.max(
+      .08,
+      1-damageCount*.18
+    );
+
+    bulb.style.opacity = brightness;
+    bulb.style.filter = `brightness(${brightness})`;
+  }
+
+  target.classList.remove("breaking");
+
+  void target.getBoundingClientRect();
+
+  target.classList.add("breaking");
+
+  if (damageCount>=5) {
+
+    setTimeout(()=>{
+      breakAllBulbs();
+    },450);
+
+  } else {
+
+    setTimeout(()=>{
+      target.classList.remove("breaking");
+    },450);
+
+  }
+}
+
+/* ОБЩЕЕ ПЕРЕГОРАЕНИЕ */
+
+function breakAllBulbs() {
+
+  if (blackoutStarted) return;
+
+  blackoutStarted = true;
+
+  document.querySelectorAll(".bulb-group").forEach(bulb=>{
+    bulb.classList.add("broken");
+  });
+
+  document.body.classList.add("blackout");
+}
+
+/* ОБРАБОТЧИКИ */
+
+function attachTargetListener() {
+
+  const target = document.querySelector(
+    "#topbarGarland .target-bulb"
+  );
+
+  if (!target || target.dataset.listenerAttached==="true") {
+    return;
+  }
+
+  target.dataset.listenerAttached = "true";
+
+  target.addEventListener("click",damageTargetBulb);
+
+  target.addEventListener("keydown",event=>{
+
+    if (event.key==="Enter" || event.key===" ") {
+      event.preventDefault();
+      damageTargetBulb();
+    }
+
+  });
+}
+
+/* СНЕГ */
+
+const canvas = document.getElementById("snowCanvas");
+const ctx = canvas.getContext("2d");
+
+let flakes = [];
+
+function resizeSnow() {
+
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const count = Math.min(
+    130,
+    Math.floor(canvas.width/11)
+  );
+
+  flakes = Array.from({length:count},(_,i)=>{
+
+    const far = i%3!==0;
+
+    return {
+      x:Math.random()*canvas.width,
+      y:Math.random()*canvas.height,
+      r:far
+        ? .9+Math.random()*1.1
+        : 2.1+Math.random()*1.9,
+      speedY:far
+        ? .4+Math.random()*.6
+        : 1+Math.random()*1.1,
+      drift:(Math.random()-.5)*.5,
+      phase:Math.random()*Math.PI*2,
+      alpha:far
+        ? .25+Math.random()*.3
+        : .55+Math.random()*.35
+    };
+
+  });
+}
+
+function drawSnow() {
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  for (const f of flakes) {
+
+    f.y+=f.speedY;
+    f.phase+=.015;
+    f.x+=f.drift+Math.sin(f.phase)*.35;
+
+    if (f.y>canvas.height+10) {
+      f.y=-10;
+      f.x=Math.random()*canvas.width;
+    }
+
+    if (f.x>canvas.width+10) f.x=-10;
+    if (f.x< -10) f.x=canvas.width+10;
+
+    ctx.beginPath();
+    ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+
+    ctx.fillStyle=`rgba(255,255,255,${f.alpha})`;
+    ctx.fill();
+  }
+
+  requestAnimationFrame(drawSnow);
+}
+
+/* ТАЙМЕРЫ */
+
+/* Первый таймер: 29 декабря 2026, 00:00, Кемерово UTC+7 */
+
+const target28 = new Date(
+  "2026-12-29T00:00:00+07:00"
+).getTime();
+
+/* Второй таймер: 31 декабря 2026, 00:00, UTC+7 */
+
+const target31 = new Date(
+  "2026-12-31T00:00:00+07:00"
+).getTime();
+
+const wrap = document.getElementById("revealWrap");
+const timerMessage = document.getElementById("timerMessage");
+
+function splitDiff(diff) {
+
+  if (diff<=0) {
+    return ["00","00","00","00"];
+  }
+
+  return [
+    String(Math.floor(diff/86400000)).padStart(2,"0"),
+    String(Math.floor((diff/3600000)%24)).padStart(2,"0"),
+    String(Math.floor((diff/60000)%60)).padStart(2,"0"),
+    String(Math.floor((diff/1000)%60)).padStart(2,"0")
+  ];
+}
+
+function updateTimers() {
+
+  const now = Date.now();
+  const diff28 = target28-now;
+
+  const timer28El = document.getElementById("timer28");
+
+  if (diff28<=0) {
+
+    timer28El.style.display = "none";
+    timerMessage.style.display = "none";
+    wrap.style.display = "block";
+
+  } else {
+
+    timer28El.style.display = "flex";
+    timerMessage.style.display = "block";
+    wrap.style.display = "none";
+
+    const [d,h,m,s] = splitDiff(diff28);
+
+    document.getElementById("t28d").textContent=d;
+    document.getElementById("t28h").textContent=h;
+    document.getElementById("t28m").textContent=m;
+    document.getElementById("t28s").textContent=s;
+
+  }
+
+  const [d31,h31,m31,s31] = splitDiff(target31-now);
+
+  document.getElementById("t31d").textContent=d31;
+  document.getElementById("t31h").textContent=h31;
+  document.getElementById("t31m").textContent=m31;
+  document.getElementById("t31s").textContent=s31;
+}
+
+/* ЗАПУСК */
+
+renderGarlands();
+resizeSnow();
+drawSnow();
+updateTimers();
+
+window.addEventListener("resize",()=>{
+  renderGarlands();
+  resizeSnow();
+});
+
+setInterval(updateTimers,1000);
+
+</script>
+
 </body>
 </html>
