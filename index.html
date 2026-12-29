@@ -100,6 +100,57 @@ body {
   display: block;
 }
 
+/* КНОПКА АРХИВА */
+
+.archive-btn {
+  position: fixed;
+  top: 22px;
+  right: 22px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(18, 24, 38, .78);
+  backdrop-filter: blur(10px);
+  color: #f4f6fb;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(0,0,0,.38);
+  transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.archive-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255,217,125,.55);
+  background: rgba(30, 36, 52, .92);
+  box-shadow: 0 12px 30px rgba(0,0,0,.5), 0 0 18px rgba(255,190,85,.18);
+}
+
+.archive-btn:active {
+  transform: translateY(0);
+}
+
+.archive-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(255,217,125,.16);
+  border: 1px solid rgba(255,217,125,.35);
+  color: #ffe49e;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ОСНОВНОЙ БЛОК */
 
 .main {
@@ -235,6 +286,187 @@ body {
   color: rgba(255,232,185,.6);
 }
 
+/* МОДАЛЬНОЕ ОКНО АРХИВА */
+
+.archive-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 6, 11, .78);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .22s ease, visibility .22s ease;
+}
+
+.archive-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.archive-dialog {
+  position: relative;
+  width: min(860px, 96vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: linear-gradient(180deg, #1b2130 0%, #0d1119 100%);
+  box-shadow: 0 30px 80px rgba(0,0,0,.72);
+  overflow: hidden;
+}
+
+.archive-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+  border-bottom: 1px solid rgba(255,255,255,.09);
+}
+
+.archive-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #fff3cf;
+}
+
+.archive-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.05);
+  color: #f4f6fb;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+}
+
+.archive-close:hover {
+  background: rgba(255,255,255,.14);
+  border-color: rgba(255,255,255,.3);
+}
+
+.archive-body {
+  padding: 20px 22px 24px;
+  overflow-y: auto;
+}
+
+.archive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 16px;
+}
+
+.archive-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(10, 14, 22, .72);
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  transition: transform .18s ease, border-color .18s ease;
+}
+
+.archive-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255,217,125,.45);
+}
+
+.archive-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  background: #080b12;
+}
+
+.archive-meta {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.archive-date {
+  font-size: 11px;
+  font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color: rgba(255,228,158,.75);
+}
+
+.archive-caption {
+  font-size: 13px;
+  color: rgba(255,255,255,.88);
+  line-height: 1.35;
+}
+
+.archive-empty {
+  text-align: center;
+  padding: 36px 16px;
+  color: rgba(255,255,255,.55);
+  font-size: 14px;
+}
+
+/* ЛАЙТБОКС ПРОСМОТРА ФОТО */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 980;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: rgba(0, 0, 0, .92);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s ease, visibility .2s ease;
+}
+
+.lightbox.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.lightbox img {
+  max-width: min(92vw, 960px);
+  max-height: 76vh;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.16);
+  box-shadow: 0 24px 70px rgba(0,0,0,.85);
+}
+
+.lightbox-caption {
+  text-align: center;
+  max-width: 680px;
+  font-size: 14px;
+  color: rgba(255,255,255,.86);
+}
+
+.lightbox-back {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.22);
+  background: rgba(255,255,255,.08);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
 /* ЛАМПОЧКИ */
 
 .bulb-group {
@@ -365,7 +597,8 @@ body.blackout .bulb-glass {
 }
 
 body.blackout .main,
-body.blackout .topbar {
+body.blackout .topbar,
+body.blackout .archive-btn {
   filter: brightness(.12);
 }
 
@@ -440,6 +673,13 @@ body.blackout #polibiy {
     height: 156px;
   }
 
+  .archive-btn {
+    top: 14px;
+    right: 14px;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
   .emblem-wrap,
   .emblem {
     width: 118px;
@@ -468,6 +708,11 @@ body.blackout #polibiy {
 <body>
 
 <canvas id="snowCanvas"></canvas>
+
+<button type="button" class="archive-btn" id="archiveBtn" aria-haspopup="dialog" aria-controls="archiveModal">
+  <span>Архив</span>
+  <span class="archive-count" id="archiveCount">0</span>
+</button>
 
 <header class="topbar">
   <svg class="topbar-garland" id="topbarGarland"></svg>
@@ -558,6 +803,29 @@ body.blackout #polibiy {
 
 </main>
 
+<!-- МОДАЛЬНОЕ ОКНО АРХИВА -->
+<div class="archive-modal" id="archiveModal" role="dialog" aria-modal="true" aria-labelledby="archiveTitle">
+  <div class="archive-dialog">
+    <div class="archive-header">
+      <h2 class="archive-title" id="archiveTitle">Архив подсказок</h2>
+      <button type="button" class="archive-close" id="archiveClose" aria-label="Закрыть архив">&times;</button>
+    </div>
+    <div class="archive-body">
+      <div class="archive-grid" id="archiveGrid"></div>
+      <div class="archive-empty" id="archiveEmpty" style="display:none;">
+        Пока нет сохранённых фотографий.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ПОЛНОЭКРАННЫЙ ПРОСМОТР -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <img id="lightboxImg" src="" alt="">
+  <div class="lightbox-caption" id="lightboxCaption"></div>
+  <button type="button" class="lightbox-back" id="lightboxClose">Назад в архив</button>
+</div>
+
 <div id="blackoutOverlay"></div>
 
 <div id="polibiy">
@@ -566,12 +834,120 @@ body.blackout #polibiy {
 
 <script>
 
+/* АРХИВ ФОТОГРАФИЙ (добавляй сюда прошлые подсказки) */
+
+const ARCHIVE_PHOTOS = [
+  {
+    src: "reveal1.jpg",
+    date: "28.12.2026",
+    title: "Подсказка #1"
+  }
+];
+
 /* ПЕРЕМЕННЫЕ */
 
 let damageCount = 0;
 let blackoutStarted = false;
 
 const ns = "http://www.w3.org/2000/svg";
+
+/* РЕНДЕР АРХИВА */
+
+const archiveBtn = document.getElementById("archiveBtn");
+const archiveModal = document.getElementById("archiveModal");
+const archiveClose = document.getElementById("archiveClose");
+const archiveGrid = document.getElementById("archiveGrid");
+const archiveEmpty = document.getElementById("archiveEmpty");
+const archiveCount = document.getElementById("archiveCount");
+
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = document.getElementById("lightboxImg");
+const lightboxCaption = document.getElementById("lightboxCaption");
+const lightboxClose = document.getElementById("lightboxClose");
+
+function renderArchive() {
+  archiveCount.textContent = String(ARCHIVE_PHOTOS.length);
+  archiveGrid.innerHTML = "";
+
+  if (!ARCHIVE_PHOTOS.length) {
+    archiveEmpty.style.display = "block";
+    return;
+  }
+
+  archiveEmpty.style.display = "none";
+
+  ARCHIVE_PHOTOS.forEach((item, index) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "archive-card";
+
+    const img = document.createElement("img");
+    img.src = item.src;
+    img.alt = item.title || `Подсказка ${index + 1}`;
+    img.loading = "lazy";
+
+    const meta = document.createElement("div");
+    meta.className = "archive-meta";
+
+    if (item.date) {
+      const dateEl = document.createElement("span");
+      dateEl.className = "archive-date";
+      dateEl.textContent = item.date;
+      meta.appendChild(dateEl);
+    }
+
+    const capEl = document.createElement("span");
+    capEl.className = "archive-caption";
+    capEl.textContent = item.title || `Фото #${index + 1}`;
+    meta.appendChild(capEl);
+
+    card.appendChild(img);
+    card.appendChild(meta);
+
+    card.addEventListener("click", () => openLightbox(item, index));
+    archiveGrid.appendChild(card);
+  });
+}
+
+function openArchive() {
+  archiveModal.classList.add("is-open");
+}
+
+function closeArchive() {
+  archiveModal.classList.remove("is-open");
+}
+
+function openLightbox(item, index) {
+  lightboxImg.src = item.src;
+  lightboxImg.alt = item.title || `Подсказка ${index + 1}`;
+  lightboxCaption.textContent = [item.date, item.title].filter(Boolean).join(" — ");
+  lightbox.classList.add("is-open");
+}
+
+function closeLightbox() {
+  lightbox.classList.remove("is-open");
+}
+
+archiveBtn.addEventListener("click", openArchive);
+archiveClose.addEventListener("click", closeArchive);
+archiveModal.addEventListener("click", (e) => {
+  if (e.target === archiveModal) closeArchive();
+});
+
+lightboxClose.addEventListener("click", closeLightbox);
+lightbox.addEventListener("click", (e) => {
+  if (e.target === lightbox) closeLightbox();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (lightbox.classList.contains("is-open")) {
+      closeLightbox();
+    } else if (archiveModal.classList.contains("is-open")) {
+      closeArchive();
+    }
+  }
+});
 
 /* СОЗДАНИЕ ГИРЛЯНДЫ */
 
@@ -920,10 +1296,10 @@ const target28 = new Date(
   "2026-12-29T00:00:00+07:00"
 ).getTime();
 
-/* Второй таймер: 31 декабря 2026, 00:00, UTC+7 */
+/* Второй таймер: 1 января 2027, 00:00, UTC+7 */
 
 const target31 = new Date(
-  "2026-12-31T00:00:00+07:00"
+  "2027-01-01T00:00:00+07:00"
 ).getTime();
 
 const wrap = document.getElementById("revealWrap");
@@ -981,6 +1357,7 @@ function updateTimers() {
 
 /* ЗАПУСК */
 
+renderArchive();
 renderGarlands();
 resizeSnow();
 drawSnow();
