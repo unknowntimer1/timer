@@ -14,15 +14,40 @@
 
 body {
   background:
-    radial-gradient(circle at 50% 0%, rgba(255,200,110,.09), transparent 48%),
-    radial-gradient(circle at 80% 70%, rgba(124,198,254,.06), transparent 42%),
-    linear-gradient(180deg,#0c101a 0%,#121826 55%,#0b0f19 100%);
-  color: #f4f6fb;
+    radial-gradient(circle at 50% 0%, rgba(255,35,35,.16), transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(155,10,28,.14), transparent 46%),
+    linear-gradient(180deg,#090608 0%,#14090d 55%,#060406 100%);
+  color: #f6ecee;
   font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   overflow-x: clip;
+}
+
+/* ТРЕВОЖНАЯ ВИНЬЕТКА И СКАН-ЛИНИИ */
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 45;
+  background:
+    radial-gradient(circle at 50% 45%, transparent 46%, rgba(0,0,0,.72) 100%),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255,255,255,.018) 0px,
+      rgba(255,255,255,.018) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  animation: dreadPulse 5.5s ease-in-out infinite;
+}
+
+@keyframes dreadPulse {
+  0%, 100% { opacity: .75; }
+  50% { opacity: 1; }
 }
 
 /* СНЕГ */
@@ -45,8 +70,8 @@ body {
   height: 176px;
   background: linear-gradient(
     180deg,
-    rgba(6,8,13,.88),
-    rgba(10,14,23,.52) 58%,
+    rgba(16,4,6,.94),
+    rgba(24,7,10,.58) 58%,
     transparent
   );
   display: flex;
@@ -62,7 +87,7 @@ body {
   top: 0;
   width: 100%;
   height: 76px;
-  pointer-events: auto;
+  pointer-events: none;
   z-index: 3;
   display: block;
   overflow: visible;
@@ -86,7 +111,7 @@ body {
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(255,255,255,.16),
+    rgba(255,48,48,.22),
     transparent 70%
   );
   z-index: -1;
@@ -96,7 +121,7 @@ body {
   width: 132px;
   height: 132px;
   object-fit: contain;
-  filter: grayscale(1) invert(1) contrast(1.45) brightness(1.12);
+  filter: grayscale(1) invert(1) contrast(1.45) brightness(1.12) drop-shadow(0 0 12px rgba(255,30,30,.35));
   display: block;
 }
 
@@ -112,24 +137,24 @@ body {
   gap: 8px;
   padding: 10px 16px;
   border-radius: 999px;
-  border: 1px solid rgba(255,255,255,.18);
-  background: rgba(18, 24, 38, .78);
+  border: 1px solid rgba(255,80,80,.28);
+  background: rgba(24, 10, 14, .84);
   backdrop-filter: blur(10px);
-  color: #f4f6fb;
+  color: #f9ecee;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: .04em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 10px 26px rgba(0,0,0,.38);
+  box-shadow: 0 10px 26px rgba(0,0,0,.55);
   transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
 }
 
 .archive-btn:hover {
   transform: translateY(-1px);
-  border-color: rgba(255,217,125,.55);
-  background: rgba(30, 36, 52, .92);
-  box-shadow: 0 12px 30px rgba(0,0,0,.5), 0 0 18px rgba(255,190,85,.18);
+  border-color: rgba(255,72,72,.7);
+  background: rgba(44, 12, 18, .94);
+  box-shadow: 0 12px 30px rgba(0,0,0,.65), 0 0 20px rgba(255,35,35,.28);
 }
 
 .archive-btn:active {
@@ -144,9 +169,9 @@ body {
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: rgba(255,217,125,.16);
-  border: 1px solid rgba(255,217,125,.35);
-  color: #ffe49e;
+  background: rgba(255,52,52,.2);
+  border: 1px solid rgba(255,88,88,.45);
+  color: #ff9c9c;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
@@ -175,14 +200,14 @@ body {
 }
 
 .timer-message {
-  color: rgba(255,255,255,.88);
+  color: rgba(255,224,224,.9);
   font-size: clamp(13px,3.5vw,17px);
   font-weight: 500;
-  letter-spacing: .025em;
+  letter-spacing: .04em;
   text-align: center;
   line-height: 1.5;
   max-width: 90vw;
-  text-shadow: 0 2px 12px rgba(0,0,0,.4);
+  text-shadow: 0 0 14px rgba(255,35,35,.45), 0 2px 12px rgba(0,0,0,.75);
 }
 
 .timer-grid {
@@ -217,14 +242,15 @@ body {
   font-weight: 500;
   letter-spacing: .14em;
   text-transform: uppercase;
-  color: rgba(255,255,255,.48);
+  color: rgba(255,180,180,.52);
 }
 
 .timer-simple .time-val,
 .timer-simple .time-sep {
   font-size: clamp(2rem,6.5vw,3.6rem);
   font-weight: 700;
-  color: #f5f7fc;
+  color: #f9ecee;
+  text-shadow: 0 0 16px rgba(255,35,35,.28);
 }
 
 /* ФОТО */
@@ -236,8 +262,8 @@ body {
   width: 84vw;
   border-radius: 16px;
   overflow: hidden;
-  border: 1px solid rgba(255,255,255,.14);
-  box-shadow: 0 20px 50px rgba(0,0,0,.55);
+  border: 1px solid rgba(255,70,70,.28);
+  box-shadow: 0 20px 55px rgba(0,0,0,.78), 0 0 24px rgba(180,15,25,.22);
 }
 
 .reveal-photo {
@@ -250,11 +276,11 @@ body {
 
 .garland-card {
   position: relative;
-  background: linear-gradient(180deg,#1e2434,#0f131c);
-  border: 1px solid rgba(255,255,255,.12);
+  background: linear-gradient(180deg,#251015,#0e070a);
+  border: 1px solid rgba(255,58,58,.22);
   border-radius: 26px;
   padding: 60px 38px 34px;
-  box-shadow: 0 26px 60px rgba(0,0,0,.5);
+  box-shadow: 0 26px 65px rgba(0,0,0,.72), inset 0 0 32px rgba(160,12,24,.18);
   overflow: hidden;
   width: min(620px,94vw);
 }
@@ -278,12 +304,23 @@ body {
 .timer-led .time-sep {
   font-size: clamp(2.1rem,7.6vw,4.6rem);
   font-weight: 800;
-  color: #fff3cf;
-  text-shadow: 0 0 18px rgba(255,185,75,.45);
+  color: #ff6b6b;
+  text-shadow:
+    0 0 12px rgba(255,35,35,.85),
+    0 0 28px rgba(190,10,20,.55);
+  animation: ledFlicker 4.2s infinite;
 }
 
 .timer-led .time-label {
-  color: rgba(255,232,185,.6);
+  color: rgba(255,140,140,.65);
+}
+
+@keyframes ledFlicker {
+  0%, 92%, 100% { opacity: 1; }
+  93% { opacity: .45; }
+  94% { opacity: .95; }
+  96% { opacity: .28; }
+  97% { opacity: .88; }
 }
 
 /* МОДАЛЬНОЕ ОКНО АРХИВА */
@@ -296,7 +333,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(4, 6, 11, .78);
+  background: rgba(4, 2, 3, .86);
   backdrop-filter: blur(8px);
   opacity: 0;
   visibility: hidden;
@@ -315,9 +352,9 @@ body {
   display: flex;
   flex-direction: column;
   border-radius: 24px;
-  border: 1px solid rgba(255,255,255,.14);
-  background: linear-gradient(180deg, #1b2130 0%, #0d1119 100%);
-  box-shadow: 0 30px 80px rgba(0,0,0,.72);
+  border: 1px solid rgba(255,70,70,.24);
+  background: linear-gradient(180deg, #210e13 0%, #0d0709 100%);
+  box-shadow: 0 30px 80px rgba(0,0,0,.85);
   overflow: hidden;
 }
 
@@ -327,15 +364,15 @@ body {
   justify-content: space-between;
   gap: 12px;
   padding: 18px 22px;
-  border-bottom: 1px solid rgba(255,255,255,.09);
+  border-bottom: 1px solid rgba(255,70,70,.14);
 }
 
 .archive-title {
   font-size: 16px;
   font-weight: 700;
-  letter-spacing: .06em;
+  letter-spacing: .08em;
   text-transform: uppercase;
-  color: #fff3cf;
+  color: #ff7a7a;
 }
 
 .archive-close {
@@ -352,8 +389,8 @@ body {
 }
 
 .archive-close:hover {
-  background: rgba(255,255,255,.14);
-  border-color: rgba(255,255,255,.3);
+  background: rgba(255,55,55,.22);
+  border-color: rgba(255,95,95,.45);
 }
 
 .archive-body {
@@ -371,8 +408,8 @@ body {
   display: flex;
   flex-direction: column;
   border-radius: 16px;
-  border: 1px solid rgba(255,255,255,.1);
-  background: rgba(10, 14, 22, .72);
+  border: 1px solid rgba(255,70,70,.16);
+  background: rgba(16, 7, 10, .82);
   overflow: hidden;
   cursor: pointer;
   text-align: left;
@@ -382,7 +419,7 @@ body {
 
 .archive-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(255,217,125,.45);
+  border-color: rgba(255,72,72,.65);
 }
 
 .archive-card img {
@@ -390,7 +427,7 @@ body {
   aspect-ratio: 4 / 3;
   object-fit: cover;
   display: block;
-  background: #080b12;
+  background: #080406;
 }
 
 .archive-meta {
@@ -403,19 +440,19 @@ body {
 .archive-date {
   font-size: 11px;
   font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  color: rgba(255,228,158,.75);
+  color: rgba(255,122,122,.85);
 }
 
 .archive-caption {
   font-size: 13px;
-  color: rgba(255,255,255,.88);
+  color: rgba(255,235,235,.9);
   line-height: 1.35;
 }
 
 .archive-empty {
   text-align: center;
   padding: 36px 16px;
-  color: rgba(255,255,255,.55);
+  color: rgba(255,210,210,.55);
   font-size: 14px;
 }
 
@@ -431,7 +468,7 @@ body {
   justify-content: center;
   gap: 14px;
   padding: 24px;
-  background: rgba(0, 0, 0, .92);
+  background: rgba(0, 0, 0, .94);
   opacity: 0;
   visibility: hidden;
   transition: opacity .2s ease, visibility .2s ease;
@@ -446,224 +483,67 @@ body {
   max-width: min(92vw, 960px);
   max-height: 76vh;
   border-radius: 14px;
-  border: 1px solid rgba(255,255,255,.16);
-  box-shadow: 0 24px 70px rgba(0,0,0,.85);
+  border: 1px solid rgba(255,70,70,.28);
+  box-shadow: 0 24px 70px rgba(0,0,0,.9);
 }
 
 .lightbox-caption {
   text-align: center;
   max-width: 680px;
   font-size: 14px;
-  color: rgba(255,255,255,.86);
+  color: rgba(255,228,228,.88);
 }
 
 .lightbox-back {
   padding: 8px 16px;
   border-radius: 999px;
-  border: 1px solid rgba(255,255,255,.22);
-  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,85,85,.35);
+  background: rgba(255,30,30,.12);
   color: #fff;
   font-size: 13px;
   cursor: pointer;
 }
 
-/* ЛАМПОЧКИ */
+/* КРАСНЫЕ ЛАМПОЧКИ */
 
 .bulb-group {
   transform-box: fill-box;
   transform-origin: center top;
-  animation: bulbSwing 3.6s ease-in-out infinite;
+  animation: bulbSwing 3.2s ease-in-out infinite;
 }
 
 .bulb-glass {
-  animation: bulbGlow 2.1s ease-in-out infinite;
+  animation: redBulbGlow 1.65s ease-in-out infinite;
 }
 
 @keyframes bulbSwing {
-  0%,100% { transform: rotate(-2.5deg); }
-  50% { transform: rotate(2.5deg); }
+  0%,100% { transform: rotate(-3.2deg); }
+  50% { transform: rotate(3.2deg); }
 }
 
-@keyframes bulbGlow {
+@keyframes redBulbGlow {
   0%,100% {
-    opacity: .48;
-    filter: brightness(.8) drop-shadow(0 0 3px currentColor);
+    opacity: .35;
+    filter: brightness(.65) drop-shadow(0 0 4px #ff1e1e);
   }
-  50% {
+  42% {
     opacity: 1;
     filter:
-      brightness(1.35)
-      drop-shadow(0 0 10px currentColor)
-      drop-shadow(0 0 18px currentColor);
+      brightness(1.45)
+      drop-shadow(0 0 11px #ff1e1e)
+      drop-shadow(0 0 24px rgba(210,12,24,.95));
   }
-}
-
-/* ПЕРЕГОРЕВШИЕ ЛАМПОЧКИ */
-
-.bulb-group.broken .bulb-glass {
-  animation: none !important;
-  opacity: .2 !important;
-  filter: grayscale(1) brightness(.35) !important;
-}
-
-.bulb-group.broken {
-  animation: none !important;
-  opacity: .65;
-}
-
-/* ИНТЕРАКТИВНАЯ ЛАМПОЧКА */
-
-#topbarGarland .target-bulb {
-  cursor: pointer;
-  pointer-events: auto;
-  outline: none !important;
-  box-shadow: none !important;
-  -webkit-tap-highlight-color: transparent;
-}
-
-#topbarGarland .target-bulb:focus,
-#topbarGarland .target-bulb:focus-visible,
-#topbarGarland .target-bulb:active {
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-#topbarGarland .target-bulb::-moz-focus-inner {
-  border: 0;
-}
-
-/* АНИМАЦИЯ ПОЛОМКИ */
-
-#topbarGarland .target-bulb.breaking {
-  animation: bulbBreaking .45s ease-in-out;
-}
-
-#topbarGarland .target-bulb.breaking .bulb-glass {
-  animation: bulbFail .45s ease-in-out !important;
-}
-
-@keyframes bulbBreaking {
-  0% { transform: rotate(0deg); }
-  15% { transform: rotate(-13deg); }
-  30% { transform: rotate(11deg); }
-  45% { transform: rotate(-8deg); }
-  60% { transform: rotate(6deg); }
-  75% { transform: rotate(-3deg); }
-  100% { transform: rotate(0deg); }
-}
-
-@keyframes bulbFail {
-  0% {
+  48% {
+    opacity: .22;
+    filter: brightness(.45) drop-shadow(0 0 2px #9e0b1f);
+  }
+  55% {
     opacity: 1;
-    filter: brightness(1.5);
+    filter:
+      brightness(1.55)
+      drop-shadow(0 0 14px #ff2a2a)
+      drop-shadow(0 0 28px rgba(220,10,20,1));
   }
-  15% {
-    opacity: .1;
-    filter: brightness(.2);
-  }
-  30% {
-    opacity: 1;
-    filter: brightness(2);
-  }
-  45% {
-    opacity: .15;
-    filter: brightness(.2);
-  }
-  60% {
-    opacity: .8;
-    filter: brightness(1.5);
-  }
-  75% {
-    opacity: .2;
-    filter: brightness(.3);
-  }
-  100% {
-    opacity: .08;
-    filter: brightness(.1);
-  }
-}
-
-/* ОБЩЕЕ ОТКЛЮЧЕНИЕ */
-
-body.blackout .bulb-group {
-  animation: none !important;
-  opacity: .25;
-}
-
-body.blackout .bulb-glass {
-  animation: none !important;
-  filter: grayscale(1) brightness(.1) !important;
-  opacity: .12 !important;
-}
-
-body.blackout .main,
-body.blackout .topbar,
-body.blackout .archive-btn {
-  filter: brightness(.12);
-}
-
-body.blackout #snowCanvas {
-  opacity: 0;
-}
-
-/* ЗАТЕМНЕНИЕ ЭКРАНА */
-
-#blackoutOverlay {
-  position: fixed;
-  inset: 0;
-  background: #000;
-  opacity: 0;
-  visibility: hidden;
-  z-index: 900;
-  pointer-events: none;
-  transition: opacity 2s, visibility 2s;
-}
-
-body.blackout #blackoutOverlay {
-  opacity: .97;
-  visibility: visible;
-}
-
-/* СЕКРЕТНОЕ СЛОВО: ЯД */
-
-#polibiy {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  pointer-events: none;
-  visibility: hidden;
-  opacity: 0;
-}
-
-body.blackout #polibiy {
-  visibility: visible;
-  animation: polibiyAppear 1s forwards;
-}
-
-#polibiy span {
-  color: #f2f2f2;
-  font-family: "Courier New",monospace;
-  font-size: clamp(42px,12vw,110px);
-  font-weight: bold;
-  letter-spacing: clamp(5px,2vw,16px);
-  text-shadow:
-    0 0 10px rgba(255,255,255,.9),
-    0 0 30px rgba(255,255,255,.6),
-    0 0 70px rgba(255,255,255,.3);
-  animation: polibiyFlicker 1.4s infinite;
-}
-
-@keyframes polibiyAppear {
-  to { opacity: 1; }
-}
-
-@keyframes polibiyFlicker {
-  0%,15%,18%,35%,38%,65%,100% { opacity: 1; }
-  16%,36%,70% { opacity: .12; }
-  72% { opacity: .75; }
 }
 
 /* МОБИЛЬНАЯ ВЕРСИЯ */
@@ -698,8 +578,12 @@ body.blackout #polibiy {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #polibiy span {
-    animation-duration: 3s;
+  body::after,
+  .timer-led .time-val,
+  .timer-led .time-sep,
+  .bulb-group,
+  .bulb-glass {
+    animation: none;
   }
 }
 </style>
@@ -726,9 +610,7 @@ body.blackout #polibiy {
 
   <div class="top-block">
 
-    <div class="timer-message" id="timerMessage">
-      Это должны видеть ВСЕ, кто к этому причастен.
-    </div>
+    <div class="timer-message" id="timerMessage" style="display:none;"></div>
 
     <div class="timer-grid timer-simple" id="timer28">
 
@@ -826,12 +708,6 @@ body.blackout #polibiy {
   <button type="button" class="lightbox-back" id="lightboxClose">Назад в архив</button>
 </div>
 
-<div id="blackoutOverlay"></div>
-
-<div id="polibiy">
-  <span>ЯД</span>
-</div>
-
 <script>
 
 /* АРХИВ ФОТОГРАФИЙ (добавляй сюда прошлые подсказки) */
@@ -841,13 +717,15 @@ const ARCHIVE_PHOTOS = [
     src: "reveal1.png",
     date: "28.12.2026",
     title: "Подсказка #1"
+  },
+  {
+    src: "reveal2.jpg",
+    date: "29.12.2026",
+    title: "Подсказка #2 (ЯД)"
   }
 ];
 
 /* ПЕРЕМЕННЫЕ */
-
-let damageCount = 0;
-let blackoutStarted = false;
 
 const ns = "http://www.w3.org/2000/svg";
 
@@ -951,16 +829,16 @@ document.addEventListener("keydown", (e) => {
 
 /* СОЗДАНИЕ ГИРЛЯНДЫ */
 
-function buildGarland(svg,height,sag,spacing,isInteractive=false) {
+function buildGarland(svg, height, sag, spacing, minSegments = 5) {
   if (!svg) return;
 
   const colors = [
-    "#ffbe55",
-    "#ff6b6b",
-    "#7ce0a8",
-    "#7cc6fe",
-    "#ffd97d",
-    "#ff8fa3"
+    "#ff2a2a",
+    "#e11d2a",
+    "#ff4d4d",
+    "#b91c1c",
+    "#ff1e56",
+    "#991b1b"
   ];
 
   const width = Math.max(
@@ -973,7 +851,7 @@ function buildGarland(svg,height,sag,spacing,isInteractive=false) {
   );
 
   const segments = Math.max(
-    isInteractive ? 20 : 5,
+    minSegments,
     Math.round(width / spacing)
   );
 
@@ -981,90 +859,74 @@ function buildGarland(svg,height,sag,spacing,isInteractive=false) {
 
   let d = "";
 
-  for (let i=0;i<segments;i++) {
-    const x1 = i*step;
-    const x2 = (i+1)*step;
-    const cx = (x1+x2)/2;
+  for (let i = 0; i < segments; i++) {
+    const x1 = i * step;
+    const x2 = (i + 1) * step;
+    const cx = (x1 + x2) / 2;
 
-    d += (i===0 ? `M ${x1} 4 ` : "") +
-      `Q ${cx} ${4+sag*2} ${x2} 4 `;
+    d += (i === 0 ? `M ${x1} 4 ` : "") +
+      `Q ${cx} ${4 + sag * 2} ${x2} 4 `;
   }
 
-  const wire = document.createElementNS(ns,"path");
+  const wire = document.createElementNS(ns, "path");
 
-  wire.setAttribute("d",d);
-  wire.setAttribute("fill","none");
-  wire.setAttribute("stroke","#2e3545");
-  wire.setAttribute("stroke-width","2.2");
+  wire.setAttribute("d", d);
+  wire.setAttribute("fill", "none");
+  wire.setAttribute("stroke", "#2c1418");
+  wire.setAttribute("stroke-width", "2.2");
 
-  svg.setAttribute("viewBox",`0 0 ${width} ${height}`);
-  svg.setAttribute("overflow","visible");
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  svg.setAttribute("overflow", "visible");
   svg.innerHTML = "";
   svg.appendChild(wire);
 
-  for (let i=0;i<segments;i++) {
+  for (let i = 0; i < segments; i++) {
+    const x = i * step + step * .5;
+    const y = 4 + sag;
+    const cy = y + 10.5;
+    const color = colors[i % colors.length];
 
-    const x = i*step+step*.5;
-    const y = 4+sag;
-    const cy = y+10.5;
-    const color = colors[i%colors.length];
+    const g = document.createElementNS(ns, "g");
 
-    const g = document.createElementNS(ns,"g");
-
-    g.setAttribute("class","bulb-group");
-    g.setAttribute("data-bulb-index",i+1);
+    g.setAttribute("class", "bulb-group");
+    g.setAttribute("data-bulb-index", i + 1);
 
     g.style.animationDelay =
-      -((i*.37)%3.6).toFixed(2)+"s";
+      -((i * .31) % 3.2).toFixed(2) + "s";
 
-    const initiallyBroken = isInteractive
-      ? [4,9,19].includes(i+1)
-      : [3,8].includes(i+1);
+    const socket = document.createElementNS(ns, "rect");
 
-    if (initiallyBroken) {
-      g.classList.add("broken");
-    }
-
-    if (isInteractive && i===13) {
-      g.classList.add("target-bulb");
-      g.setAttribute("role","button");
-      g.setAttribute("tabindex","0");
-      g.setAttribute("aria-label","Четырнадцатая лампочка");
-    }
-
-    const socket = document.createElementNS(ns,"rect");
-
-    socket.setAttribute("x",x-3.2);
-    socket.setAttribute("y",y-1);
-    socket.setAttribute("width","6.4");
-    socket.setAttribute("height","5");
-    socket.setAttribute("rx","1.2");
-    socket.setAttribute("fill","#1b1f27");
+    socket.setAttribute("x", x - 3.2);
+    socket.setAttribute("y", y - 1);
+    socket.setAttribute("width", "6.4");
+    socket.setAttribute("height", "5");
+    socket.setAttribute("rx", "1.2");
+    socket.setAttribute("fill", "#190c0f");
 
     g.appendChild(socket);
 
-    const bulb = document.createElementNS(ns,"circle");
+    const bulb = document.createElementNS(ns, "circle");
 
-    bulb.setAttribute("cx",x);
-    bulb.setAttribute("cy",cy);
-    bulb.setAttribute("r","6.4");
-    bulb.setAttribute("fill",color);
-    bulb.setAttribute("stroke","rgba(255,255,255,.35)");
-    bulb.setAttribute("stroke-width","1");
-    bulb.setAttribute("class","bulb-glass");
+    bulb.setAttribute("cx", x);
+    bulb.setAttribute("cy", cy);
+    bulb.setAttribute("r", "6.4");
+    bulb.setAttribute("fill", color);
+    bulb.setAttribute("stroke", "rgba(255,140,140,.42)");
+    bulb.setAttribute("stroke-width", "1");
+    bulb.setAttribute("class", "bulb-glass");
 
     bulb.style.color = color;
     bulb.style.animationDelay =
-      -((i*.43)%2.1).toFixed(2)+"s";
+      -((i * .29) % 1.65).toFixed(2) + "s";
 
     g.appendChild(bulb);
 
-    const highlight = document.createElementNS(ns,"circle");
+    const highlight = document.createElementNS(ns, "circle");
 
-    highlight.setAttribute("cx",x-2);
-    highlight.setAttribute("cy",y+8.3);
-    highlight.setAttribute("r","1.8");
-    highlight.setAttribute("fill","rgba(255,255,255,.78)");
+    highlight.setAttribute("cx", x - 2);
+    highlight.setAttribute("cy", y + 8.3);
+    highlight.setAttribute("r", "1.8");
+    highlight.setAttribute("fill", "rgba(255,210,210,.65)");
 
     g.appendChild(highlight);
 
@@ -1075,149 +937,23 @@ function buildGarland(svg,height,sag,spacing,isInteractive=false) {
 /* ПЕРЕРИСОВКА ГИРЛЯНД */
 
 function renderGarlands() {
-
-  const isMobile = window.innerWidth<=480;
+  const isMobile = window.innerWidth <= 480;
 
   buildGarland(
     document.getElementById("topbarGarland"),
     76,
-    isMobile?9:11,
-    isMobile?48:56,
-    true
+    isMobile ? 9 : 11,
+    isMobile ? 48 : 56,
+    20
   );
 
   buildGarland(
     document.getElementById("cardGarland"),
     72,
-    isMobile?8:10,
-    isMobile?46:54,
-    false
+    isMobile ? 8 : 10,
+    isMobile ? 46 : 54,
+    5
   );
-
-  restoreDamage();
-
-  if (blackoutStarted) {
-    document.querySelectorAll(".bulb-group").forEach(bulb=>{
-      bulb.classList.add("broken");
-    });
-  }
-
-  attachTargetListener();
-}
-
-/* ВОССТАНОВЛЕНИЕ ПОВРЕЖДЕНИЯ */
-
-function restoreDamage() {
-
-  const target = document.querySelector(
-    "#topbarGarland .target-bulb"
-  );
-
-  if (!target || damageCount===0) return;
-
-  const bulb = target.querySelector(".bulb-glass");
-
-  if (!bulb) return;
-
-  const brightness = Math.max(
-    .08,
-    1-damageCount*.18
-  );
-
-  bulb.style.animation = "none";
-  bulb.style.opacity = brightness;
-  bulb.style.filter = `brightness(${brightness})`;
-}
-
-/* ПОЛОМКА 14-Й ЛАМПОЧКИ */
-
-function damageTargetBulb() {
-
-  if (blackoutStarted || damageCount>=5) return;
-
-  const target = document.querySelector(
-    "#topbarGarland .target-bulb"
-  );
-
-  if (!target) return;
-
-  damageCount++;
-
-  const bulb = target.querySelector(".bulb-glass");
-
-  if (bulb) {
-
-    bulb.style.animation = "none";
-
-    const brightness = Math.max(
-      .08,
-      1-damageCount*.18
-    );
-
-    bulb.style.opacity = brightness;
-    bulb.style.filter = `brightness(${brightness})`;
-  }
-
-  target.classList.remove("breaking");
-
-  void target.getBoundingClientRect();
-
-  target.classList.add("breaking");
-
-  if (damageCount>=5) {
-
-    setTimeout(()=>{
-      breakAllBulbs();
-    },450);
-
-  } else {
-
-    setTimeout(()=>{
-      target.classList.remove("breaking");
-    },450);
-
-  }
-}
-
-/* ОБЩЕЕ ПЕРЕГОРАЕНИЕ */
-
-function breakAllBulbs() {
-
-  if (blackoutStarted) return;
-
-  blackoutStarted = true;
-
-  document.querySelectorAll(".bulb-group").forEach(bulb=>{
-    bulb.classList.add("broken");
-  });
-
-  document.body.classList.add("blackout");
-}
-
-/* ОБРАБОТЧИКИ */
-
-function attachTargetListener() {
-
-  const target = document.querySelector(
-    "#topbarGarland .target-bulb"
-  );
-
-  if (!target || target.dataset.listenerAttached==="true") {
-    return;
-  }
-
-  target.dataset.listenerAttached = "true";
-
-  target.addEventListener("click",damageTargetBulb);
-
-  target.addEventListener("keydown",event=>{
-
-    if (event.key==="Enter" || event.key===" ") {
-      event.preventDefault();
-      damageTargetBulb();
-    }
-
-  });
 }
 
 /* СНЕГ */
@@ -1228,60 +964,55 @@ const ctx = canvas.getContext("2d");
 let flakes = [];
 
 function resizeSnow() {
-
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
 
   const count = Math.min(
     130,
-    Math.floor(canvas.width/11)
+    Math.floor(canvas.width / 11)
   );
 
-  flakes = Array.from({length:count},(_,i)=>{
-
-    const far = i%3!==0;
+  flakes = Array.from({ length: count }, (_, i) => {
+    const far = i % 3 !== 0;
 
     return {
-      x:Math.random()*canvas.width,
-      y:Math.random()*canvas.height,
-      r:far
-        ? .9+Math.random()*1.1
-        : 2.1+Math.random()*1.9,
-      speedY:far
-        ? .4+Math.random()*.6
-        : 1+Math.random()*1.1,
-      drift:(Math.random()-.5)*.5,
-      phase:Math.random()*Math.PI*2,
-      alpha:far
-        ? .25+Math.random()*.3
-        : .55+Math.random()*.35
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: far
+        ? .9 + Math.random() * 1.1
+        : 2.1 + Math.random() * 1.9,
+      speedY: far
+        ? .4 + Math.random() * .6
+        : 1 + Math.random() * 1.1,
+      drift: (Math.random() - .5) * .5,
+      phase: Math.random() * Math.PI * 2,
+      alpha: far
+        ? .22 + Math.random() * .25
+        : .48 + Math.random() * .3
     };
-
   });
 }
 
 function drawSnow() {
-
-  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   for (const f of flakes) {
+    f.y += f.speedY;
+    f.phase += .015;
+    f.x += f.drift + Math.sin(f.phase) * .35;
 
-    f.y+=f.speedY;
-    f.phase+=.015;
-    f.x+=f.drift+Math.sin(f.phase)*.35;
-
-    if (f.y>canvas.height+10) {
-      f.y=-10;
-      f.x=Math.random()*canvas.width;
+    if (f.y > canvas.height + 10) {
+      f.y = -10;
+      f.x = Math.random() * canvas.width;
     }
 
-    if (f.x>canvas.width+10) f.x=-10;
-    if (f.x< -10) f.x=canvas.width+10;
+    if (f.x > canvas.width + 10) f.x = -10;
+    if (f.x < -10) f.x = canvas.width + 10;
 
     ctx.beginPath();
-    ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
 
-    ctx.fillStyle=`rgba(255,255,255,${f.alpha})`;
+    ctx.fillStyle = `rgba(255,215,215,${f.alpha})`;
     ctx.fill();
   }
 
@@ -1290,10 +1021,10 @@ function drawSnow() {
 
 /* ТАЙМЕРЫ */
 
-/* Первый таймер: 29 декабря 2026, 00:00, Кемерово UTC+7 */
+/* Первый таймер: 30 декабря 2026, 00:00, Кемерово UTC+7 */
 
 const target28 = new Date(
-  "2026-12-29T00:00:00+07:00"
+  "2026-12-30T00:00:00+07:00"
 ).getTime();
 
 /* Второй таймер: 1 января 2027, 00:00, UTC+7 */
@@ -1306,53 +1037,47 @@ const wrap = document.getElementById("revealWrap");
 const timerMessage = document.getElementById("timerMessage");
 
 function splitDiff(diff) {
-
-  if (diff<=0) {
-    return ["00","00","00","00"];
+  if (diff <= 0) {
+    return ["00", "00", "00", "00"];
   }
 
   return [
-    String(Math.floor(diff/86400000)).padStart(2,"0"),
-    String(Math.floor((diff/3600000)%24)).padStart(2,"0"),
-    String(Math.floor((diff/60000)%60)).padStart(2,"0"),
-    String(Math.floor((diff/1000)%60)).padStart(2,"0")
+    String(Math.floor(diff / 86400000)).padStart(2, "0"),
+    String(Math.floor((diff / 3600000) % 24)).padStart(2, "0"),
+    String(Math.floor((diff / 60000) % 60)).padStart(2, "0"),
+    String(Math.floor((diff / 1000) % 60)).padStart(2, "0")
   ];
 }
 
 function updateTimers() {
-
   const now = Date.now();
-  const diff28 = target28-now;
+  const diff28 = target28 - now;
 
   const timer28El = document.getElementById("timer28");
 
-  if (diff28<=0) {
-
+  if (diff28 <= 0) {
     timer28El.style.display = "none";
     timerMessage.style.display = "none";
     wrap.style.display = "block";
-
   } else {
-
     timer28El.style.display = "flex";
-    timerMessage.style.display = "block";
+    timerMessage.style.display = "none";
     wrap.style.display = "none";
 
-    const [d,h,m,s] = splitDiff(diff28);
+    const [d, h, m, s] = splitDiff(diff28);
 
-    document.getElementById("t28d").textContent=d;
-    document.getElementById("t28h").textContent=h;
-    document.getElementById("t28m").textContent=m;
-    document.getElementById("t28s").textContent=s;
-
+    document.getElementById("t28d").textContent = d;
+    document.getElementById("t28h").textContent = h;
+    document.getElementById("t28m").textContent = m;
+    document.getElementById("t28s").textContent = s;
   }
 
-  const [d31,h31,m31,s31] = splitDiff(target31-now);
+  const [d31, h31, m31, s31] = splitDiff(target31 - now);
 
-  document.getElementById("t31d").textContent=d31;
-  document.getElementById("t31h").textContent=h31;
-  document.getElementById("t31m").textContent=m31;
-  document.getElementById("t31s").textContent=s31;
+  document.getElementById("t31d").textContent = d31;
+  document.getElementById("t31h").textContent = h31;
+  document.getElementById("t31m").textContent = m31;
+  document.getElementById("t31s").textContent = s31;
 }
 
 /* ЗАПУСК */
@@ -1363,12 +1088,12 @@ resizeSnow();
 drawSnow();
 updateTimers();
 
-window.addEventListener("resize",()=>{
+window.addEventListener("resize", () => {
   renderGarlands();
   resizeSnow();
 });
 
-setInterval(updateTimers,1000);
+setInterval(updateTimers, 1000);
 
 </script>
 
