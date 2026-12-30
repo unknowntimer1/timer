@@ -34,11 +34,11 @@ body::after {
   pointer-events: none;
   z-index: 45;
   background:
-    radial-gradient(circle at 50% 45%, transparent 46%, rgba(0,0,0,.72) 100%),
+    radial-gradient(circle at 50% 45%, transparent 46%, rgba(0,0,0,.76) 100%),
     repeating-linear-gradient(
       180deg,
-      rgba(255,255,255,.018) 0px,
-      rgba(255,255,255,.018) 1px,
+      rgba(255,255,255,.02) 0px,
+      rgba(255,255,255,.02) 1px,
       transparent 1px,
       transparent 4px
     );
@@ -46,11 +46,11 @@ body::after {
 }
 
 @keyframes dreadPulse {
-  0%, 100% { opacity: .75; }
+  0%, 100% { opacity: .78; }
   50% { opacity: 1; }
 }
 
-/* СНЕГ */
+/* СНЕГ / МЕТЕЛЬ */
 
 #snowCanvas {
   position: fixed;
@@ -151,14 +151,10 @@ body::after {
 }
 
 .archive-btn:hover {
-  transform: translateY(-1px);
+  transform: translateX(-1px);
   border-color: rgba(255,72,72,.7);
   background: rgba(44, 12, 18, .94);
   box-shadow: 0 12px 30px rgba(0,0,0,.65), 0 0 20px rgba(255,35,35,.28);
-}
-
-.archive-btn:active {
-  transform: translateY(0);
 }
 
 .archive-count {
@@ -268,6 +264,11 @@ body::after {
   overflow: visible;
 }
 
+.timer-led {
+  position: relative;
+  will-change: transform, opacity;
+}
+
 .timer-led .time-unit {
   min-width: clamp(62px,16vw,108px);
 }
@@ -280,19 +281,57 @@ body::after {
   text-shadow:
     0 0 12px rgba(255,35,35,.85),
     0 0 28px rgba(190,10,20,.55);
-  animation: ledFlicker 4.2s infinite;
+  transition: transform .06s steps(2);
 }
 
 .timer-led .time-label {
   color: rgba(255,140,140,.65);
 }
 
-@keyframes ledFlicker {
-  0%, 92%, 100% { opacity: 1; }
-  93% { opacity: .45; }
-  94% { opacity: .95; }
-  96% { opacity: .28; }
-  97% { opacity: .88; }
+/* ЖИВОЙ ГЛИТЧ НА ЦИФРАХ */
+
+.timer-led.is-glitch {
+  transform: translate3d(2px, 0, 0) skewX(-6deg);
+  filter: contrast(1.4);
+}
+
+.timer-led.is-glitch .time-val,
+.timer-led.is-glitch .time-sep {
+  text-shadow:
+    -3px 0 rgba(255, 25, 25, .95),
+    3px 0 rgba(120, 210, 255, .45),
+    0 0 18px rgba(255, 30, 30, .9);
+  animation: glitchSlice .14s steps(2) 2;
+}
+
+.timer-led.is-glitch .time-unit:nth-child(odd) .time-val {
+  transform: translateX(-3px);
+}
+
+.timer-led.is-glitch .time-unit:nth-child(even) .time-val {
+  transform: translateX(3px);
+}
+
+@keyframes glitchSlice {
+  0% { clip-path: inset(0 0 72% 0); opacity: .75; }
+  33% { clip-path: inset(38% 0 22% 0); opacity: .45; }
+  66% { clip-path: inset(65% 0 0 0); opacity: .9; }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+/* ЛАМПОЧКИ (анимируются через JS requestAnimationFrame) */
+
+.bulb-group {
+  will-change: transform;
+}
+
+.bulb-glass {
+  will-change: opacity;
+}
+
+.bulb-dead .bulb-glass {
+  opacity: .16;
+  fill: #3d1216;
 }
 
 /* МОДАЛЬНОЕ ОКНО АРХИВА */
@@ -476,48 +515,6 @@ body::after {
   cursor: pointer;
 }
 
-/* КРАСНЫЕ ЛАМПОЧКИ */
-
-.bulb-group {
-  transform-box: fill-box;
-  transform-origin: center top;
-  animation: bulbSwing 3.2s ease-in-out infinite;
-}
-
-.bulb-glass {
-  animation: redBulbGlow 1.65s ease-in-out infinite;
-}
-
-@keyframes bulbSwing {
-  0%,100% { transform: rotate(-3.2deg); }
-  50% { transform: rotate(3.2deg); }
-}
-
-@keyframes redBulbGlow {
-  0%,100% {
-    opacity: .35;
-    filter: brightness(.65) drop-shadow(0 0 4px #ff1e1e);
-  }
-  42% {
-    opacity: 1;
-    filter:
-      brightness(1.45)
-      drop-shadow(0 0 11px #ff1e1e)
-      drop-shadow(0 0 24px rgba(210,12,24,.95));
-  }
-  48% {
-    opacity: .22;
-    filter: brightness(.45) drop-shadow(0 0 2px #9e0b1f);
-  }
-  55% {
-    opacity: 1;
-    filter:
-      brightness(1.55)
-      drop-shadow(0 0 14px #ff2a2a)
-      drop-shadow(0 0 28px rgba(220,10,20,1));
-  }
-}
-
 /* МОБИЛЬНАЯ ВЕРСИЯ */
 
 @media (max-width:480px) {
@@ -551,10 +548,8 @@ body::after {
 
 @media (prefers-reduced-motion: reduce) {
   body::after,
-  .timer-led .time-val,
-  .timer-led .time-sep,
-  .bulb-group,
-  .bulb-glass {
+  .timer-led.is-glitch .time-val,
+  .timer-led.is-glitch .time-sep {
     animation: none;
   }
 }
@@ -646,7 +641,7 @@ body::after {
 
 <script>
 
-/* АРХИВ ФОТОГРАФИЙ (добавляй сюда прошлые подсказки) */
+/* АРХИВ ФОТОГРАФИЙ */
 
 const ARCHIVE_PHOTOS = [
   {
@@ -670,8 +665,6 @@ const ARCHIVE_PHOTOS = [
     title: "Подсказка #4"
   }
 ];
-
-/* ПЕРЕМЕННЫЕ */
 
 const ns = "http://www.w3.org/2000/svg";
 
@@ -773,7 +766,46 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-/* СОЗДАНИЕ ГИРЛЯНДЫ */
+/* РЕАЛИСТИЧНАЯ МОДЕЛЬ МЕТЕЛИ (0..1) */
+
+let windStrength = 0.22;
+let windTarget = 0.22;
+let windDirection = 1;
+let windDirTarget = 1;
+let gustTimer = 4;
+
+function updateWind(dt) {
+  gustTimer -= dt;
+  if (gustTimer <= 0) {
+    const roll = Math.random();
+    if (roll < 0.22) {
+      // Короткое затишье / позёмка
+      windTarget = 0.08 + Math.random() * 0.16;
+      gustTimer = 4 + Math.random() * 6;
+    } else if (roll < 0.72) {
+      // Ровный низовой ветер
+      windTarget = 0.3 + Math.random() * 0.28;
+      gustTimer = 5 + Math.random() * 7;
+    } else {
+      // Плотный заряд метели
+      windTarget = 0.68 + Math.random() * 0.32;
+      gustTimer = 3.5 + Math.random() * 5.5;
+    }
+
+    if (Math.random() < 0.2) {
+      windDirTarget = windDirTarget * -1;
+    }
+  }
+
+  // Плавная инерция воздуха, как в реальной погоде
+  const rate = windTarget > windStrength ? 0.45 : 0.22;
+  windStrength += (windTarget - windStrength) * Math.min(1, dt * rate);
+  windDirection += (windDirTarget - windDirection) * Math.min(1, dt * 0.18);
+}
+
+/* СОЗДАНИЕ И АНИМАЦИЯ ГИРЛЯНД */
+
+const garlandBulbs = [];
 
 function buildGarland(svg, height, sag, spacing, minSegments = 5) {
   if (!svg) return;
@@ -802,7 +834,6 @@ function buildGarland(svg, height, sag, spacing, minSegments = 5) {
   );
 
   const step = width / segments;
-
   let d = "";
 
   for (let i = 0; i < segments; i++) {
@@ -815,7 +846,6 @@ function buildGarland(svg, height, sag, spacing, minSegments = 5) {
   }
 
   const wire = document.createElementNS(ns, "path");
-
   wire.setAttribute("d", d);
   wire.setAttribute("fill", "none");
   wire.setAttribute("stroke", "#2c1418");
@@ -827,32 +857,25 @@ function buildGarland(svg, height, sag, spacing, minSegments = 5) {
   svg.appendChild(wire);
 
   for (let i = 0; i < segments; i++) {
-    const x = i * step + step * .5;
+    const x = i * step + step * 0.5;
     const y = 4 + sag;
     const cy = y + 10.5;
     const color = colors[i % colors.length];
+    const isDead = i % 7 === 3;
 
     const g = document.createElementNS(ns, "g");
-
-    g.setAttribute("class", "bulb-group");
-    g.setAttribute("data-bulb-index", i + 1);
-
-    g.style.animationDelay =
-      -((i * .31) % 3.2).toFixed(2) + "s";
+    g.setAttribute("class", isDead ? "bulb-group bulb-dead" : "bulb-group");
 
     const socket = document.createElementNS(ns, "rect");
-
     socket.setAttribute("x", x - 3.2);
     socket.setAttribute("y", y - 1);
     socket.setAttribute("width", "6.4");
     socket.setAttribute("height", "5");
     socket.setAttribute("rx", "1.2");
     socket.setAttribute("fill", "#190c0f");
-
     g.appendChild(socket);
 
     const bulb = document.createElementNS(ns, "circle");
-
     bulb.setAttribute("cx", x);
     bulb.setAttribute("cy", cy);
     bulb.setAttribute("r", "6.4");
@@ -860,29 +883,33 @@ function buildGarland(svg, height, sag, spacing, minSegments = 5) {
     bulb.setAttribute("stroke", "rgba(255,140,140,.42)");
     bulb.setAttribute("stroke-width", "1");
     bulb.setAttribute("class", "bulb-glass");
-
-    bulb.style.color = color;
-    bulb.style.animationDelay =
-      -((i * .29) % 1.65).toFixed(2) + "s";
-
     g.appendChild(bulb);
 
     const highlight = document.createElementNS(ns, "circle");
-
     highlight.setAttribute("cx", x - 2);
     highlight.setAttribute("cy", y + 8.3);
     highlight.setAttribute("r", "1.8");
-    highlight.setAttribute("fill", "rgba(255,210,210,.65)");
-
+    highlight.setAttribute("fill", isDead ? "rgba(255,210,210,.15)" : "rgba(255,210,210,.65)");
     g.appendChild(highlight);
 
     svg.appendChild(g);
+
+    garlandBulbs.push({
+      g,
+      bulb,
+      x,
+      y,
+      isDead,
+      swingPhase: i * 0.65,
+      swingRate: 0.85 + (i % 4) * 0.14,
+      flickerSpeed: 2.2 + (i % 4) * 0.75,
+      flickerPhase: i * 1.17
+    });
   }
 }
 
-/* ПЕРЕРИСОВКА ГИРЛЯНД */
-
 function renderGarlands() {
+  garlandBulbs.length = 0;
   const isMobile = window.innerWidth <= 480;
 
   buildGarland(
@@ -902,82 +929,158 @@ function renderGarlands() {
   );
 }
 
-/* СНЕГ */
+/* РЕАЛИСТИЧНЫЙ СНЕГ И МЕТЕЛЬ (3 слоя глубины + снежная пыль) */
 
 const canvas = document.getElementById("snowCanvas");
 const ctx = canvas.getContext("2d");
 
 let flakes = [];
+let swingAccum = 0;
+let lastFrameTime = performance.now();
 
 function resizeSnow() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
 
-  const count = Math.min(
-    130,
-    Math.floor(canvas.width / 11)
-  );
+  const total = Math.min(460, Math.floor(canvas.width / 3.2));
 
-  flakes = Array.from({ length: count }, (_, i) => {
-    const far = i % 3 !== 0;
+  flakes = Array.from({ length: total }, (_, i) => {
+    const tier = i % 10;
+    // 0..4: мелкая снежная пыль (несётся горизонтально в метели)
+    // 5..8: средний снег
+    // 9: крупные хлопья переднего плана
+    const isDust = tier < 5;
+    const isLarge = tier === 9;
+    const isAsh = i % 43 === 0;
+
+    const depth = isDust ? 0.35 + Math.random() * 0.25 : (isLarge ? 1.35 + Math.random() * 0.45 : 0.75 + Math.random() * 0.45);
+    const r = isDust ? 0.65 + Math.random() * 0.75 : (isLarge ? 2.6 + Math.random() * 1.8 : 1.35 + Math.random() * 1.05);
 
     return {
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      r: far
-        ? .9 + Math.random() * 1.1
-        : 2.1 + Math.random() * 1.9,
-      speedY: far
-        ? .4 + Math.random() * .6
-        : 1 + Math.random() * 1.1,
-      drift: (Math.random() - .5) * .5,
+      r,
+      depth,
+      speedY: (isDust ? 0.55 : (isLarge ? 1.45 : 0.95)) * (0.75 + Math.random() * 0.5),
+      flutter: (Math.random() - 0.5) * 0.9,
       phase: Math.random() * Math.PI * 2,
-      alpha: far
-        ? .22 + Math.random() * .25
-        : .48 + Math.random() * .3
+      alpha: isAsh ? 0.28 : (isDust ? 0.14 + Math.random() * 0.18 : (isLarge ? 0.45 + Math.random() * 0.28 : 0.28 + Math.random() * 0.24)),
+      isDust,
+      isAsh
     };
   });
 }
 
-function drawSnow() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+function drawFrame(now) {
+  const dt = Math.min(0.05, (now - lastFrameTime) * 0.001);
+  lastFrameTime = now;
 
-  for (const f of flakes) {
-    f.y += f.speedY;
-    f.phase += .015;
-    f.x += f.drift + Math.sin(f.phase) * .35;
+  updateWind(dt);
 
-    if (f.y > canvas.height + 10) {
-      f.y = -10;
-      f.x = Math.random() * canvas.width;
+  const t = now * 0.001;
+
+  // 1. Гирлянды реагируют на порывы ветра
+  const swingSpeedMul = 1 + windStrength * 2.3;
+  swingAccum += dt * swingSpeedMul;
+  const maxAngle = 3.5 + windStrength * 14.5;
+  const windBias = windDirection * windStrength * 6.5;
+
+  for (let i = 0; i < garlandBulbs.length; i++) {
+    const b = garlandBulbs[i];
+    const wave = Math.sin(swingAccum * b.swingRate + b.swingPhase);
+    const angle = wave * maxAngle + windBias;
+    b.g.setAttribute("transform", `rotate(${angle.toFixed(2)} ${b.x} ${b.y})`);
+
+    if (!b.isDead) {
+      const flickerWave = Math.sin(t * b.flickerSpeed + b.flickerPhase);
+      const gustDropProb = 0.97 - windStrength * 0.12;
+      const sharpDrop = Math.sin(t * (9.5 + windStrength * 9) + b.flickerPhase * 2.1) > gustDropProb ? 0.16 : 1;
+      const opacity = Math.max(0.18, Math.min(1, (0.62 + flickerWave * 0.32) * sharpDrop));
+      b.bulb.setAttribute("opacity", opacity.toFixed(2));
     }
-
-    if (f.x > canvas.width + 10) f.x = -10;
-    if (f.x < -10) f.x = canvas.width + 10;
-
-    ctx.beginPath();
-    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-
-    ctx.fillStyle = `rgba(255,215,215,${f.alpha})`;
-    ctx.fill();
   }
 
-  requestAnimationFrame(drawSnow);
+  // 2. Отрисовка снега и метели
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Лёгкая белёсая дымка во время сильного заряда
+  if (windStrength > 0.45) {
+    const hazeAlpha = ((windStrength - 0.45) / 0.55) * 0.09;
+    ctx.fillStyle = `rgba(220, 210, 215, ${hazeAlpha.toFixed(3)})`;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  const windSpeedPx = windDirection * (0.9 + windStrength * 13.5);
+  const verticalBoost = 1 + windStrength * 0.85;
+
+  for (const f of flakes) {
+    const layerFactor = f.isDust ? 1.35 : f.depth;
+    f.phase += (0.018 + windStrength * 0.055) * layerFactor;
+
+    // В сильную метель мелкая пыль летит почти горизонтально, крупные хлопья сильнее сносит
+    const vx = windSpeedPx * layerFactor * (f.isDust ? 1.15 : 0.72) + Math.sin(f.phase) * (0.45 + windStrength * 1.4) + f.flutter * 0.35;
+    const vy = f.speedY * verticalBoost * (f.isDust ? 0.78 : 1) + Math.cos(f.phase * 0.7) * 0.15;
+
+    f.x += vx;
+    f.y += vy;
+
+    if (f.y > canvas.height + 16) {
+      f.y = -16;
+      f.x = Math.random() * canvas.width;
+    }
+    if (f.y < -24) {
+      f.y = canvas.height + 10;
+    }
+    if (f.x > canvas.width + 32) f.x = -32;
+    if (f.x < -32) f.x = canvas.width + 32;
+
+    if (f.isAsh) {
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(34, 18, 22, ${f.alpha})`;
+      ctx.fill();
+      continue;
+    }
+
+    // Мягкий смаз движения в направлении ветра вместо жёстких линий
+    const trailLen = Math.hypot(vx, vy);
+    if (trailLen > 4.5 && windStrength > 0.38) {
+      const nx = vx / trailLen;
+      const ny = vy / trailLen;
+      const smear = Math.min(f.isDust ? 18 : 9, (trailLen - 3.5) * (f.isDust ? 1.1 : 0.55));
+      const grad = ctx.createLinearGradient(f.x, f.y, f.x - nx * smear, f.y - ny * smear);
+      const a = Math.min(0.75, f.alpha * (f.isDust ? 0.75 : 1.05));
+      grad.addColorStop(0, `rgba(255, 228, 228, ${a.toFixed(2)})`);
+      grad.addColorStop(1, "rgba(255, 228, 228, 0)");
+
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = f.r * (f.isDust ? 0.9 : 1.25);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(f.x, f.y);
+      ctx.lineTo(f.x - nx * smear, f.y - ny * smear);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 220, 220, ${f.alpha.toFixed(2)})`;
+      ctx.fill();
+    }
+  }
+
+  requestAnimationFrame(drawFrame);
 }
 
 /* ТАЙМЕР: 1 января 2027, 00:00, UTC+7 */
 
-const target31 = new Date(
-  "2027-01-01T00:00:00+07:00"
-).getTime();
+const target31 = new Date("2027-01-01T00:00:00+07:00").getTime();
 
 const timerCard = document.getElementById("timerCard");
+const timer31 = document.getElementById("timer31");
 const wrap = document.getElementById("revealWrap");
 
 function splitDiff(diff) {
-  if (diff <= 0) {
-    return ["00", "00", "00", "00"];
-  }
+  if (diff <= 0) return ["00", "00", "00", "00"];
 
   return [
     String(Math.floor(diff / 86400000)).padStart(2, "0"),
@@ -1007,13 +1110,30 @@ function updateTimers() {
   document.getElementById("t31s").textContent = s31;
 }
 
+/* СЛУЧАЙНЫЙ ГЛИТЧ НА ЦИФРАХ */
+
+function scheduleGlitch() {
+  const baseDelay = 1400 + Math.random() * 2600;
+  const delay = Math.max(450, baseDelay * (1.15 - windStrength * 0.55));
+  setTimeout(() => {
+    if (timerCard.style.display !== "none") {
+      timer31.classList.add("is-glitch");
+      setTimeout(() => {
+        timer31.classList.remove("is-glitch");
+      }, 120 + Math.random() * 140);
+    }
+    scheduleGlitch();
+  }, delay);
+}
+
 /* ЗАПУСК */
 
 renderArchive();
 renderGarlands();
 resizeSnow();
-drawSnow();
 updateTimers();
+scheduleGlitch();
+requestAnimationFrame(drawFrame);
 
 window.addEventListener("resize", () => {
   renderGarlands();
