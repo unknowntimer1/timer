@@ -187,27 +187,7 @@ body::after {
   justify-content: center;
   align-items: center;
   padding: 28px 20px 56px;
-  gap: 42px;
-}
-
-.top-block {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  min-height: 92px;
-  width: 100%;
-}
-
-.timer-message {
-  color: rgba(255,224,224,.9);
-  font-size: clamp(13px,3.5vw,17px);
-  font-weight: 500;
-  letter-spacing: .04em;
-  text-align: center;
-  line-height: 1.5;
-  max-width: 90vw;
-  text-shadow: 0 0 14px rgba(255,35,35,.45), 0 2px 12px rgba(0,0,0,.75);
+  gap: 32px;
 }
 
 .timer-grid {
@@ -245,15 +225,7 @@ body::after {
   color: rgba(255,180,180,.52);
 }
 
-.timer-simple .time-val,
-.timer-simple .time-sep {
-  font-size: clamp(2rem,6.5vw,3.6rem);
-  font-weight: 700;
-  color: #f9ecee;
-  text-shadow: 0 0 16px rgba(255,35,35,.28);
-}
-
-/* ФОТО */
+/* ФОТО ПОСЛЕ ОКОНЧАНИЯ ТАЙМЕРА */
 
 .reveal-wrap {
   position: relative;
@@ -608,47 +580,7 @@ body::after {
 
 <main class="main">
 
-  <div class="top-block">
-
-    <div class="timer-message" id="timerMessage" style="display:none;"></div>
-
-    <div class="timer-grid timer-simple" id="timer28">
-
-      <div class="time-unit">
-        <span class="time-val" id="t28d">00</span>
-        <span class="time-label">дни</span>
-      </div>
-
-      <span class="time-sep">:</span>
-
-      <div class="time-unit">
-        <span class="time-val" id="t28h">00</span>
-        <span class="time-label">часы</span>
-      </div>
-
-      <span class="time-sep">:</span>
-
-      <div class="time-unit">
-        <span class="time-val" id="t28m">00</span>
-        <span class="time-label">минуты</span>
-      </div>
-
-      <span class="time-sep">:</span>
-
-      <div class="time-unit">
-        <span class="time-val" id="t28s">00</span>
-        <span class="time-label">секунды</span>
-      </div>
-
-    </div>
-
-    <div class="reveal-wrap" id="revealWrap">
-      <img src="reveal.jpg" alt="" class="reveal-photo">
-    </div>
-
-  </div>
-
-  <div class="garland-card">
+  <div class="garland-card" id="timerCard">
 
     <svg class="card-garland" id="cardGarland"></svg>
 
@@ -681,6 +613,10 @@ body::after {
       </div>
 
     </div>
+  </div>
+
+  <div class="reveal-wrap" id="revealWrap">
+    <img src="reveal.png" alt="" class="reveal-photo">
   </div>
 
 </main>
@@ -727,6 +663,11 @@ const ARCHIVE_PHOTOS = [
     src: "reveal3.jpg",
     date: "30.12.2026",
     title: "text me AUDIO"
+  },
+  {
+    src: "reveal4.jpg",
+    date: "31.12.2026",
+    title: "Подсказка #4"
   }
 ];
 
@@ -1024,22 +965,14 @@ function drawSnow() {
   requestAnimationFrame(drawSnow);
 }
 
-/* ТАЙМЕРЫ */
-
-/* Первый таймер: 31 декабря 2026, 00:00, Кемерово UTC+7 */
-
-const target28 = new Date(
-  "2026-12-31T00:00:00+07:00"
-).getTime();
-
-/* Второй таймер: 1 января 2027, 00:00, UTC+7 */
+/* ТАЙМЕР: 1 января 2027, 00:00, UTC+7 */
 
 const target31 = new Date(
   "2027-01-01T00:00:00+07:00"
 ).getTime();
 
+const timerCard = document.getElementById("timerCard");
 const wrap = document.getElementById("revealWrap");
-const timerMessage = document.getElementById("timerMessage");
 
 function splitDiff(diff) {
   if (diff <= 0) {
@@ -1055,29 +988,18 @@ function splitDiff(diff) {
 }
 
 function updateTimers() {
-  const now = Date.now();
-  const diff28 = target28 - now;
+  const diff31 = target31 - Date.now();
 
-  const timer28El = document.getElementById("timer28");
-
-  if (diff28 <= 0) {
-    timer28El.style.display = "none";
-    timerMessage.style.display = "none";
+  if (diff31 <= 0) {
+    timerCard.style.display = "none";
     wrap.style.display = "block";
-  } else {
-    timer28El.style.display = "flex";
-    timerMessage.style.display = "none";
-    wrap.style.display = "none";
-
-    const [d, h, m, s] = splitDiff(diff28);
-
-    document.getElementById("t28d").textContent = d;
-    document.getElementById("t28h").textContent = h;
-    document.getElementById("t28m").textContent = m;
-    document.getElementById("t28s").textContent = s;
+    return;
   }
 
-  const [d31, h31, m31, s31] = splitDiff(target31 - now);
+  timerCard.style.display = "block";
+  wrap.style.display = "none";
+
+  const [d31, h31, m31, s31] = splitDiff(diff31);
 
   document.getElementById("t31d").textContent = d31;
   document.getElementById("t31h").textContent = h31;
