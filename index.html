@@ -79,6 +79,7 @@ body::after {
   justify-content: center;
   z-index: 20;
   overflow: hidden;
+  transition: opacity .8s ease;
 }
 
 .topbar-garland {
@@ -125,13 +126,20 @@ body::after {
   display: block;
 }
 
-/* КНОПКА АРХИВА */
+/* КНОПКИ УПРАВЛЕНИЯ */
 
-.archive-btn {
+.hud-controls {
   position: fixed;
   top: 22px;
   right: 22px;
   z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: opacity .8s ease;
+}
+
+.hud-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -150,11 +158,16 @@ body::after {
   transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
 }
 
-.archive-btn:hover {
+.hud-btn:hover {
   transform: translateX(-1px);
   border-color: rgba(255,72,72,.7);
   background: rgba(44, 12, 18, .94);
   box-shadow: 0 12px 30px rgba(0,0,0,.65), 0 0 20px rgba(255,35,35,.28);
+}
+
+.hud-btn[aria-pressed="true"] {
+  border-color: rgba(255,110,110,.55);
+  background: rgba(58, 14, 22, .92);
 }
 
 .archive-count {
@@ -232,6 +245,12 @@ body::after {
   overflow: hidden;
   border: 1px solid rgba(255,70,70,.28);
   box-shadow: 0 20px 55px rgba(0,0,0,.78), 0 0 24px rgba(180,15,25,.22);
+  animation: revealFadeIn 1.1s ease forwards;
+}
+
+@keyframes revealFadeIn {
+  from { opacity: 0; transform: translateY(12px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .reveal-photo {
@@ -319,7 +338,43 @@ body::after {
   100% { clip-path: inset(0 0 0 0); opacity: 1; }
 }
 
-/* ЛАМПОЧКИ (анимируются через JS requestAnimationFrame) */
+/* СЦЕНА НАЛИВАНИЯ ЯДА В ПУСТОЙ СТАКАН */
+
+.poison-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 55%, rgba(12, 34, 18, .92), #020302 72%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .95s ease, visibility .95s ease;
+}
+
+.poison-overlay.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.poison-stage {
+  position: relative;
+  width: min(380px, 88vw);
+  height: 330px;
+}
+
+.poison-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 28px rgba(45, 255, 110, .24));
+}
+
+/* ЛАМПОЧКИ */
 
 .bulb-group {
   will-change: transform;
@@ -522,9 +577,13 @@ body::after {
     height: 156px;
   }
 
-  .archive-btn {
+  .hud-controls {
     top: 14px;
     right: 14px;
+    gap: 6px;
+  }
+
+  .hud-btn {
     padding: 8px 12px;
     font-size: 12px;
   }
@@ -560,12 +619,17 @@ body::after {
 
 <canvas id="snowCanvas"></canvas>
 
-<button type="button" class="archive-btn" id="archiveBtn" aria-haspopup="dialog" aria-controls="archiveModal">
-  <span>Архив</span>
-  <span class="archive-count" id="archiveCount">0</span>
-</button>
+<div class="hud-controls" id="hudControls">
+  <button type="button" class="hud-btn" id="soundBtn" aria-pressed="false" aria-label="Включить звук метели">
+    <span id="soundLabel">Звук: выкл</span>
+  </button>
+  <button type="button" class="hud-btn" id="archiveBtn" aria-haspopup="dialog" aria-controls="archiveModal">
+    <span>Архив</span>
+    <span class="archive-count" id="archiveCount">0</span>
+  </button>
+</div>
 
-<header class="topbar">
+<header class="topbar" id="topbar">
   <svg class="topbar-garland" id="topbarGarland"></svg>
 
   <div class="emblem-wrap">
@@ -611,10 +675,62 @@ body::after {
   </div>
 
   <div class="reveal-wrap" id="revealWrap">
-    <img src="reveal.png" alt="" class="reveal-photo">
+    <img src="reveal.png" alt="" class="reveal-photo" id="revealImg">
   </div>
 
 </main>
+
+<!-- СЦЕНА НАЛИВАНИЯ ЯДА В ПУСТОЙ СТАКАН -->
+<div class="poison-overlay" id="poisonOverlay" aria-hidden="true">
+  <div class="poison-stage">
+    <svg class="poison-svg" id="poisonSvg" viewBox="0 0 380 330">
+      <defs>
+        <linearGradient id="poisonLiquidGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6eff96" stop-opacity=".95" />
+          <stop offset="48%" stop-color="#22c55e" stop-opacity=".95" />
+          <stop offset="100%" stop-color="#073b1a" stop-opacity=".99" />
+        </linearGradient>
+        <linearGradient id="streamGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#c4ffd4" stop-opacity=".99" />
+          <stop offset="100%" stop-color="#22c55e" stop-opacity=".88" />
+        </linearGradient>
+        <mask id="glassInnerMask">
+          <polygon points="116,134 224,134 209,288 131,288" fill="#ffffff" />
+        </mask>
+      </defs>
+
+      <!-- Тёмная подложка пустого стакана -->
+      <polygon points="116,134 224,134 209,288 131,288" fill="rgba(255,255,255,.03)" />
+
+      <!-- Наливающийся яд внутри маски стакана -->
+      <g mask="url(#glassInnerMask)">
+        <rect id="poisonRect" x="108" y="288" width="124" height="0" fill="url(#poisonLiquidGrad)" />
+        <path id="poisonWave" d="" fill="#9effb8" opacity=".88" />
+        <circle id="bub1" cx="148" cy="288" r="0" fill="#c9ffd8" opacity="0" />
+        <circle id="bub2" cx="172" cy="288" r="0" fill="#9cffb7" opacity="0" />
+        <circle id="bub3" cx="191" cy="288" r="0" fill="#dcffe6" opacity="0" />
+      </g>
+
+      <!-- Стекло стакана -->
+      <polygon points="114,132 226,132 211,290 129,290" fill="none" stroke="rgba(235,248,255,.68)" stroke-width="3.2" stroke-linejoin="round" />
+      <line x1="133" y1="148" x2="142" y2="276" stroke="rgba(255,255,255,.28)" stroke-width="4" stroke-linecap="round" />
+      <line x1="214" y1="148" x2="205" y2="276" stroke="rgba(255,255,255,.12)" stroke-width="2" stroke-linecap="round" />
+
+      <!-- Струя яда и брызги -->
+      <path id="pourStream" d="" fill="none" stroke="url(#streamGrad)" stroke-width="0" stroke-linecap="round" opacity="0" />
+      <circle id="splashL" cx="172" cy="288" r="0" fill="#9effb8" opacity="0" />
+      <circle id="splashR" cx="172" cy="288" r="0" fill="#9effb8" opacity="0" />
+
+      <!-- Наклонённая ампула с ядом -->
+      <g id="vialGroup" opacity="0">
+        <rect x="246" y="42" width="44" height="72" rx="8" fill="#132619" stroke="#7cff9e" stroke-width="2.2" />
+        <rect x="251" y="62" width="34" height="46" rx="5" fill="url(#poisonLiquidGrad)" />
+        <path d="M 258,42 L 263,24 L 273,24 L 278,42 Z" fill="#1a3322" stroke="#7cff9e" stroke-width="1.8" stroke-linejoin="round" />
+        <rect id="vialTip" x="264" y="13" width="8" height="12" rx="2" fill="#9effb8" />
+      </g>
+    </svg>
+  </div>
+</div>
 
 <!-- МОДАЛЬНОЕ ОКНО АРХИВА -->
 <div class="archive-modal" id="archiveModal" role="dialog" aria-modal="true" aria-labelledby="archiveTitle">
@@ -667,6 +783,168 @@ const ARCHIVE_PHOTOS = [
 ];
 
 const ns = "http://www.w3.org/2000/svg";
+
+/* ЗВУК: МЕТЕЛЬ + БУЛЬКИ ПРИ НАЛИВАНИИ (Web Audio API) */
+
+const soundBtn = document.getElementById("soundBtn");
+const soundLabel = document.getElementById("soundLabel");
+const hudControls = document.getElementById("hudControls");
+
+let audioCtx = null;
+let windGain = null;
+let windFilter = null;
+let userSoundEnabled = false;
+let isPouringAudio = false;
+let bubbleTimer = null;
+
+function createNoiseBuffer(ctx, seconds = 3) {
+  const length = Math.floor(ctx.sampleRate * seconds);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  let b0 = 0, b1 = 0, b2 = 0;
+
+  for (let i = 0; i < length; i++) {
+    const white = Math.random() * 2 - 1;
+    b0 = 0.99765 * b0 + white * 0.0990460;
+    b1 = 0.96300 * b1 + white * 0.2965164;
+    b2 = 0.57000 * b2 + white * 1.0526913;
+    data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.08;
+  }
+  return buffer;
+}
+
+function initAudio() {
+  if (audioCtx) return;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+
+  audioCtx = new AudioContextClass();
+
+  const windSource = audioCtx.createBufferSource();
+  windSource.buffer = createNoiseBuffer(audioCtx, 4);
+  windSource.loop = true;
+
+  windFilter = audioCtx.createBiquadFilter();
+  windFilter.type = "bandpass";
+  windFilter.frequency.value = 340;
+  windFilter.Q.value = 0.7;
+
+  windGain = audioCtx.createGain();
+  windGain.gain.value = 0.0001;
+
+  windSource.connect(windFilter);
+  windFilter.connect(windGain);
+  windGain.connect(audioCtx.destination);
+  windSource.start();
+}
+
+function syncSoundUI() {
+  soundBtn.setAttribute("aria-pressed", String(userSoundEnabled));
+  soundLabel.textContent = userSoundEnabled ? "Звук: вкл" : "Звук: выкл";
+  soundBtn.setAttribute("aria-label", userSoundEnabled ? "Выключить звук метели" : "Включить звук метели");
+}
+
+async function setWindAudio(enabled) {
+  userSoundEnabled = enabled;
+  syncSoundUI();
+
+  if (!enabled) {
+    if (windGain && audioCtx) {
+      windGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.25);
+    }
+    return;
+  }
+
+  initAudio();
+  if (!audioCtx) return;
+  if (audioCtx.state === "suspended") {
+    await audioCtx.resume();
+  }
+  updateWindAudioParams(0.22);
+}
+
+function updateWindAudioParams(strength) {
+  if (!audioCtx || !windGain || !windFilter) return;
+  const now = audioCtx.currentTime;
+
+  if (!userSoundEnabled) {
+    windGain.gain.setTargetAtTime(0.0001, now, 0.2);
+    return;
+  }
+
+  const targetGain = isPouringAudio
+    ? 0.012
+    : Math.max(0.025, Math.min(0.22, 0.03 + strength * 0.17));
+  const targetFreq = isPouringAudio
+    ? 190
+    : 240 + strength * 580;
+
+  windGain.gain.setTargetAtTime(targetGain, now, 0.25);
+  windFilter.frequency.setTargetAtTime(targetFreq, now, 0.25);
+}
+
+function playPourSound(durationMs = 4300) {
+  initAudio();
+  if (!audioCtx) return;
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+
+  isPouringAudio = true;
+  updateWindAudioParams(0.2);
+
+  clearInterval(bubbleTimer);
+  const startBubblesAt = performance.now() + 550;
+  const endBubblesAt = performance.now() + durationMs - 400;
+
+  bubbleTimer = setInterval(() => {
+    const tNow = performance.now();
+    if (tNow < startBubblesAt) return;
+    if (tNow > endBubblesAt || !audioCtx) {
+      clearInterval(bubbleTimer);
+      return;
+    }
+
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    const baseFreq = 260 + Math.random() * 280;
+    const t = audioCtx.currentTime;
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(baseFreq, t);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.85, t + 0.085);
+
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.055, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + 0.12);
+  }, 190);
+
+  setTimeout(() => {
+    isPouringAudio = false;
+    updateWindAudioParams(windStrength);
+  }, durationMs);
+}
+
+soundBtn.addEventListener("click", () => {
+  setWindAudio(!userSoundEnabled);
+});
+
+function unlockAudioOnce() {
+  if (!userSoundEnabled) {
+    setWindAudio(true).catch(() => {});
+  } else if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  window.removeEventListener("pointerdown", unlockAudioOnce);
+  window.removeEventListener("keydown", unlockAudioOnce);
+}
+window.addEventListener("pointerdown", unlockAudioOnce, { once: true });
+window.addEventListener("keydown", unlockAudioOnce, { once: true });
 
 /* РЕНДЕР АРХИВА */
 
@@ -779,15 +1057,12 @@ function updateWind(dt) {
   if (gustTimer <= 0) {
     const roll = Math.random();
     if (roll < 0.22) {
-      // Короткое затишье / позёмка
       windTarget = 0.08 + Math.random() * 0.16;
       gustTimer = 4 + Math.random() * 6;
     } else if (roll < 0.72) {
-      // Ровный низовой ветер
       windTarget = 0.3 + Math.random() * 0.28;
       gustTimer = 5 + Math.random() * 7;
     } else {
-      // Плотный заряд метели
       windTarget = 0.68 + Math.random() * 0.32;
       gustTimer = 3.5 + Math.random() * 5.5;
     }
@@ -797,10 +1072,10 @@ function updateWind(dt) {
     }
   }
 
-  // Плавная инерция воздуха, как в реальной погоде
   const rate = windTarget > windStrength ? 0.45 : 0.22;
   windStrength += (windTarget - windStrength) * Math.min(1, dt * rate);
   windDirection += (windDirTarget - windDirection) * Math.min(1, dt * 0.18);
+  updateWindAudioParams(windStrength);
 }
 
 /* СОЗДАНИЕ И АНИМАЦИЯ ГИРЛЯНД */
@@ -929,7 +1204,7 @@ function renderGarlands() {
   );
 }
 
-/* РЕАЛИСТИЧНЫЙ СНЕГ И МЕТЕЛЬ (3 слоя глубины + снежная пыль) */
+/* РЕАЛИСТИЧНЫЙ СНЕГ И МЕТЕЛЬ */
 
 const canvas = document.getElementById("snowCanvas");
 const ctx = canvas.getContext("2d");
@@ -946,9 +1221,6 @@ function resizeSnow() {
 
   flakes = Array.from({ length: total }, (_, i) => {
     const tier = i % 10;
-    // 0..4: мелкая снежная пыль (несётся горизонтально в метели)
-    // 5..8: средний снег
-    // 9: крупные хлопья переднего плана
     const isDust = tier < 5;
     const isLarge = tier === 9;
     const isAsh = i % 43 === 0;
@@ -979,7 +1251,6 @@ function drawFrame(now) {
 
   const t = now * 0.001;
 
-  // 1. Гирлянды реагируют на порывы ветра
   const swingSpeedMul = 1 + windStrength * 2.3;
   swingAccum += dt * swingSpeedMul;
   const maxAngle = 3.5 + windStrength * 14.5;
@@ -1000,10 +1271,8 @@ function drawFrame(now) {
     }
   }
 
-  // 2. Отрисовка снега и метели
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // Лёгкая белёсая дымка во время сильного заряда
   if (windStrength > 0.45) {
     const hazeAlpha = ((windStrength - 0.45) / 0.55) * 0.09;
     ctx.fillStyle = `rgba(220, 210, 215, ${hazeAlpha.toFixed(3)})`;
@@ -1017,7 +1286,6 @@ function drawFrame(now) {
     const layerFactor = f.isDust ? 1.35 : f.depth;
     f.phase += (0.018 + windStrength * 0.055) * layerFactor;
 
-    // В сильную метель мелкая пыль летит почти горизонтально, крупные хлопья сильнее сносит
     const vx = windSpeedPx * layerFactor * (f.isDust ? 1.15 : 0.72) + Math.sin(f.phase) * (0.45 + windStrength * 1.4) + f.flutter * 0.35;
     const vy = f.speedY * verticalBoost * (f.isDust ? 0.78 : 1) + Math.cos(f.phase * 0.7) * 0.15;
 
@@ -1042,7 +1310,6 @@ function drawFrame(now) {
       continue;
     }
 
-    // Мягкий смаз движения в направлении ветра вместо жёстких линий
     const trailLen = Math.hypot(vx, vy);
     if (trailLen > 4.5 && windStrength > 0.38) {
       const nx = vx / trailLen;
@@ -1075,9 +1342,27 @@ function drawFrame(now) {
 
 const target31 = new Date("2027-01-01T00:00:00+07:00").getTime();
 
+const topbar = document.getElementById("topbar");
 const timerCard = document.getElementById("timerCard");
 const timer31 = document.getElementById("timer31");
 const wrap = document.getElementById("revealWrap");
+const revealImg = document.getElementById("revealImg");
+const poisonOverlay = document.getElementById("poisonOverlay");
+const poisonSvg = document.getElementById("poisonSvg");
+
+const vialGroup = document.getElementById("vialGroup");
+const vialTip = document.getElementById("vialTip");
+const pourStream = document.getElementById("pourStream");
+const poisonRect = document.getElementById("poisonRect");
+const poisonWave = document.getElementById("poisonWave");
+const splashL = document.getElementById("splashL");
+const splashR = document.getElementById("splashR");
+const bub1 = document.getElementById("bub1");
+const bub2 = document.getElementById("bub2");
+const bub3 = document.getElementById("bub3");
+
+let revealSequenceStarted = false;
+let revealSequenceDone = false;
 
 function splitDiff(diff) {
   if (diff <= 0) return ["00", "00", "00", "00"];
@@ -1090,12 +1375,175 @@ function splitDiff(diff) {
   ];
 }
 
+function getTipInSvgCoords() {
+  const svgRect = poisonSvg.getBoundingClientRect();
+  const tipRect = vialTip.getBoundingClientRect();
+  if (!svgRect.width || !svgRect.height) return { x: 222, y: 114 };
+
+  const scaleX = 380 / svgRect.width;
+  const scaleY = 330 / svgRect.height;
+
+  const cx = (tipRect.left + tipRect.right) * 0.5 - svgRect.left;
+  const cy = (tipRect.top + tipRect.bottom) * 0.5 - svgRect.top;
+
+  return { x: cx * scaleX, y: cy * scaleY };
+}
+
+function animatePoisonPour(onComplete) {
+  const duration = 4300;
+  const start = performance.now();
+  const bottomY = 288;
+  const topY = 152;
+  const impactX = 174;
+
+  playPourSound(duration);
+
+  function step(now) {
+    const p = Math.min(1, (now - start) / duration);
+
+    let tilt = -8;
+    let shiftX = 45;
+    let shiftY = -20;
+    let vialOp = 0;
+
+    if (p < 0.18) {
+      const k = p / 0.18;
+      vialOp = k;
+      shiftX = 45 * (1 - k);
+      shiftY = -20 * (1 - k);
+      tilt = -8 - 54 * k;
+    } else if (p < 0.82) {
+      vialOp = 1;
+      shiftX = 0;
+      shiftY = 0;
+      tilt = -62 - Math.sin((p - 0.18) * 14) * 2.5;
+    } else {
+      const k = (p - 0.82) / 0.18;
+      vialOp = 1 - k;
+      shiftX = 38 * k;
+      shiftY = -18 * k;
+      tilt = -62 + 42 * k;
+    }
+
+    vialGroup.setAttribute("opacity", vialOp.toFixed(3));
+    vialGroup.setAttribute("transform", `translate(${shiftX.toFixed(1)}, ${shiftY.toFixed(1)}) rotate(${tilt.toFixed(2)} 268 78)`);
+
+    const fillP = p < 0.16 ? 0 : Math.min(1, (p - 0.16) / 0.68);
+    const easedFill = 1 - Math.pow(1 - fillP, 1.35);
+    const liquidH = (bottomY - topY) * easedFill;
+    const surfaceY = bottomY - liquidH;
+
+    poisonRect.setAttribute("y", surfaceY.toFixed(1));
+    poisonRect.setAttribute("height", Math.max(0, liquidH).toFixed(1));
+
+    const streamActive = p >= 0.16 && p <= 0.84;
+    if (streamActive && liquidH > 1) {
+      const tip = getTipInSvgCoords();
+      const pulse = 4.6 + Math.sin(now * 0.045) * 1.4;
+      const ctrlX = (tip.x + impactX) * 0.5;
+      const ctrlY = tip.y + 38;
+
+      pourStream.setAttribute("opacity", "0.94");
+      pourStream.setAttribute("stroke-width", pulse.toFixed(2));
+      pourStream.setAttribute("d", `M ${tip.x.toFixed(1)},${tip.y.toFixed(1)} Q ${ctrlX.toFixed(1)},${ctrlY.toFixed(1)} ${impactX},${surfaceY.toFixed(1)}`);
+
+      const sp = (Math.sin(now * 0.03) + 1) * 0.5;
+      splashL.setAttribute("opacity", "0.78");
+      splashR.setAttribute("opacity", "0.78");
+      splashL.setAttribute("cx", (impactX - 6 - sp * 10).toFixed(1));
+      splashR.setAttribute("cx", (impactX + 7 + sp * 10).toFixed(1));
+      splashL.setAttribute("cy", (surfaceY - sp * 7).toFixed(1));
+      splashR.setAttribute("cy", (surfaceY - (1 - sp) * 6).toFixed(1));
+      splashL.setAttribute("r", (2.2 + sp * 2.5).toFixed(1));
+      splashR.setAttribute("r", (2.0 + (1 - sp) * 2.2).toFixed(1));
+    } else {
+      pourStream.setAttribute("opacity", "0");
+      splashL.setAttribute("opacity", "0");
+      splashR.setAttribute("opacity", "0");
+    }
+
+    if (liquidH > 2) {
+      const w1 = Math.sin(now * 0.011) * 3.5;
+      const w2 = Math.cos(now * 0.014) * 3.5;
+      poisonWave.setAttribute(
+        "d",
+        `M 116,${surfaceY.toFixed(1)} Q 148,${(surfaceY + w1).toFixed(1)} 174,${(surfaceY - w2).toFixed(1)} Q 198,${(surfaceY + w1).toFixed(1)} 224,${surfaceY.toFixed(1)} L 224,${(surfaceY + 7).toFixed(1)} L 116,${(surfaceY + 7).toFixed(1)} Z`
+      );
+    } else {
+      poisonWave.setAttribute("d", "");
+    }
+
+    const bubbles = [
+      { el: bub1, speed: 0.0018, offset: 0, baseX: 148, r: 4.5 },
+      { el: bub2, speed: 0.0022, offset: 0.35, baseX: 174, r: 5.5 },
+      { el: bub3, speed: 0.0016, offset: 0.7, baseX: 193, r: 3.8 }
+    ];
+    bubbles.forEach((b) => {
+      if (liquidH < 18) {
+        b.el.setAttribute("opacity", "0");
+        return;
+      }
+      const cycle = ((now * b.speed + b.offset) % 1);
+      const by = bottomY - cycle * Math.min(liquidH - 6, 95);
+      b.el.setAttribute("cy", by.toFixed(1));
+      b.el.setAttribute("cx", (b.baseX + Math.sin(now * 0.008 + b.offset * 10) * 3).toFixed(1));
+      b.el.setAttribute("r", (b.r * (0.5 + cycle * 0.7)).toFixed(1));
+      b.el.setAttribute("opacity", (Math.sin(cycle * Math.PI) * 0.75).toFixed(2));
+    });
+
+    if (p < 1) {
+      requestAnimationFrame(step);
+    } else if (onComplete) {
+      onComplete();
+    }
+  }
+
+  requestAnimationFrame(step);
+}
+
+function runPoisonRevealSequence() {
+  revealSequenceStarted = true;
+  timerCard.style.display = "none";
+  topbar.style.opacity = "0";
+  hudControls.style.opacity = "0";
+  canvas.style.opacity = "0.12";
+
+  const preload = new Image();
+  preload.src = "reveal.png";
+
+  setTimeout(() => {
+    poisonOverlay.classList.add("is-active");
+    poisonOverlay.setAttribute("aria-hidden", "false");
+
+    animatePoisonPour(() => {
+      setTimeout(() => {
+        poisonOverlay.classList.remove("is-active");
+        poisonOverlay.setAttribute("aria-hidden", "true");
+
+        topbar.style.opacity = "1";
+        hudControls.style.opacity = "1";
+        canvas.style.opacity = "1";
+
+        revealImg.src = "reveal.png";
+        wrap.style.display = "block";
+        revealSequenceDone = true;
+      }, 550);
+    });
+  }, 600);
+}
+
 function updateTimers() {
   const diff31 = target31 - Date.now();
 
   if (diff31 <= 0) {
-    timerCard.style.display = "none";
-    wrap.style.display = "block";
+    if (revealSequenceDone) {
+      timerCard.style.display = "none";
+      wrap.style.display = "block";
+      return;
+    }
+    if (!revealSequenceStarted) {
+      runPoisonRevealSequence();
+    }
     return;
   }
 
@@ -1128,6 +1576,7 @@ function scheduleGlitch() {
 
 /* ЗАПУСК */
 
+syncSoundUI();
 renderArchive();
 renderGarlands();
 resizeSnow();
