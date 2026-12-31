@@ -196,7 +196,19 @@ body::after {
   justify-content: center;
   align-items: center;
   padding: 28px 20px 56px;
-  gap: 32px;
+  gap: 22px;
+}
+
+.timer-caption {
+  max-width: min(620px, 94vw);
+  text-align: center;
+  font-size: clamp(1rem, 2.7vw, 1.45rem);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #ff9d9d;
+  text-shadow: 0 0 18px rgba(255, 40, 40, .45);
 }
 
 .timer-grid {
@@ -594,6 +606,11 @@ body::after {
     height: 118px;
   }
 
+  .timer-caption {
+    font-size: .92rem;
+    padding: 0 6px;
+  }
+
   .garland-card {
     padding: 52px 14px 26px;
     border-radius: 20px;
@@ -638,6 +655,10 @@ body::after {
 </header>
 
 <main class="main">
+
+  <p class="timer-caption" id="timerCaption">
+    найдите все досье по дому и сложите в правильной последовательности
+  </p>
 
   <div class="garland-card" id="timerCard">
 
@@ -1343,6 +1364,7 @@ function drawFrame(now) {
 const target31 = new Date("2026-12-31T21:00:00+07:00").getTime();
 
 const topbar = document.getElementById("topbar");
+const timerCaption = document.getElementById("timerCaption");
 const timerCard = document.getElementById("timerCard");
 const timer31 = document.getElementById("timer31");
 const wrap = document.getElementById("revealWrap");
@@ -1503,6 +1525,7 @@ function animatePoisonPour(onComplete) {
 
 function runPoisonRevealSequence() {
   revealSequenceStarted = true;
+  timerCaption.style.display = "none";
   timerCard.style.display = "none";
   topbar.style.opacity = "0";
   hudControls.style.opacity = "0";
@@ -1537,6 +1560,7 @@ function updateTimers() {
 
   if (diff31 <= 0) {
     if (revealSequenceDone) {
+      timerCaption.style.display = "none";
       timerCard.style.display = "none";
       wrap.style.display = "block";
       return;
@@ -1547,6 +1571,7 @@ function updateTimers() {
     return;
   }
 
+  timerCaption.style.display = "block";
   timerCard.style.display = "block";
   wrap.style.display = "none";
 
